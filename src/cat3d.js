@@ -22,8 +22,8 @@ function tileTexture(item, accent, rtl) {
       // "All products" tile: DAR mark
       g.font = '800 120px Montserrat, Arial'; g.textAlign = 'left';
       const tw = g.measureText('DAR').width, x0 = (W - (90 + tw)) / 2; // centre circle + line + word
-      g.strokeStyle = '#ff5a1f'; g.lineWidth = 10; g.beginPath(); g.arc(x0 + 26, 140, 24, 0, Math.PI * 2); g.stroke();
-      g.fillStyle = '#ff5a1f'; g.fillRect(x0 + 62, 100, 16, 230);
+      g.strokeStyle = '#d94f1e'; g.lineWidth = 10; g.beginPath(); g.arc(x0 + 26, 140, 24, 0, Math.PI * 2); g.stroke();
+      g.fillStyle = '#d94f1e'; g.fillRect(x0 + 62, 100, 16, 230);
       g.fillStyle = '#15171a'; g.fillText('DAR', x0 + 90, 250);
     }
     g.fillStyle = accent; g.fillRect(40, 440, W - 80, 6);

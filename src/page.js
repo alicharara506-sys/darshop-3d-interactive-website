@@ -5,6 +5,7 @@ import { PAGE } from './pages-i18n.js';
 import { mountHeader, NAV } from './site-nav.js';
 import { ICONS, CONTACT, waLink, applySettings } from './checkout.js';
 import { mountFooter } from './site-footer.js';
+import { mountDotGrids } from './dot-grid.js';
 import { CAT_ICONS } from './cat-icons.js';
 import { LIVE, sendContactMessage, loadSettings, orderStatus } from './api.js';
 import './shop.css';
@@ -15,7 +16,7 @@ const page = document.querySelector('[data-page]').dataset.page;
 let lang = ['en', 'fr', 'ar'].includes(q.get('lang')) ? q.get('lang') : 'en';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const MAP = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Sfeir Raya Center, Beirut, Lebanon');
+const MAP = 'https://maps.app.goo.gl/HFoTF3n461y4u8Kc9'; // DAR's pin on Google Maps (confirmed 2026-11-29)
 // Small illustrations for the "Why shop with DAR" tiles (decorative, no words of their own
 // beyond brand names and the shop's place).
 const WHY_ART = [
@@ -42,7 +43,7 @@ const hero = (p) => `<section class="p-hero"><div class="p-hero-in"><p class="s-
 
 const RENDER = {
   about(p) {
-    const words = (t, start = 1) => t.split(' ').map((w, i, all) => `<span class="ct-w" aria-hidden="true"><span class="hero-word" style="--i:${i + start}">${i === all.length - 1 ? `<span class="hero-flow">${w}</span>` : w}</span></span>`).join(' ');
+    const words = (t, start = 1) => t.split(' ').map((w, i, all) => `<span class="ct-w" aria-hidden="true"><span class="hero-word" style="--i:${i + start}">${i === all.length - 1 ? `<span class="hero-hl">${w}</span>` : w}</span></span>`).join(' ');
     const title = t => `<h2 class="ab-h2" aria-label="${esc(t)}">${t.split(' ').map((w, i) => `<span class="ct-w" aria-hidden="true"><span class="hero-word" style="--i:${i}">${w}</span></span>`).join(' ')}<i class="ab-bar" aria-hidden="true"></i></h2>`;
     // The first letter of each value in flowing orange; Arabic letters join, so there the whole word flows.
     const initial = h => lang === 'ar' ? `<span class="hero-flow">${h}</span>` : `<span class="hero-flow ab-init">${h[0]}</span>${h.slice(1)}`;
@@ -163,7 +164,6 @@ const RENDER = {
           </svg>
           <p class="ab-label">${p.promiseH}</p>
           <p class="ab-big" dir="ltr"><span>Results First.</span><span>Payment Follows.</span></p>
-          <small>DAR Trading &amp; Contracting</small>
         </div>
       </div>
 
@@ -189,8 +189,9 @@ const RENDER = {
     const sp = PAGE[lang].support;
     return `<section class="ct fq" id="ct"><div class="ct-dots" aria-hidden="true"></div>
       <div class="sp-hero">
+        <a class="sp-mr" href="${waLink(SHOP[lang].waAsk)}" target="_blank" rel="noopener" aria-label="${esc(p.chat)}"><img src="/mascot/whatsapp-fab.webp?v=3" alt="Mr. DAR" width="440" height="420" /><span class="sp-mr-ic" aria-hidden="true">${ICONS.whatsapp}</span><span class="sp-mr-tip">${p.chat}</span></a>
         <p class="ct-kicker"><i></i>${p.kicker}</p>
-        <h1 aria-label="${esc(p.title2)}">${p.title2.split(' ').map((w, i, all) => `<span class="ct-w" aria-hidden="true"><span class="hero-word" style="--i:${i + 1}">${i === all.length - 1 ? `<span class="hero-flow">${w}</span>` : w}</span></span>`).join(' ')}</h1>
+        <h1 aria-label="${esc(p.title2)}">${p.title2.split(' ').map((w, i, all) => `<span class="ct-w" aria-hidden="true"><span class="hero-word" style="--i:${i + 1}">${i === all.length - 1 ? `<span class="hero-hl">${w}</span>` : w}</span></span>`).join(' ')}</h1>
         <p class="ct-lead">${p.intro}</p>
         <label class="sp-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           <input id="fqSearch" type="search" autocomplete="off" placeholder="${p.searchPh}" aria-label="${p.searchPh}" /><kbd>/</kbd></label>
@@ -217,11 +218,9 @@ const RENDER = {
       </div>
       <div class="sp-help">
         <div class="sp-help-in">
-          <div class="sp-avatars" aria-hidden="true"><span>D</span><span>A</span><span>R</span><i></i></div>
-          <div><h2>${sp.stillH}</h2><p>${sp.stillBody}</p></div>
+          <div><h2>${sp.stillH}</h2></div>
           <div class="sp-help-acts">
             <a class="ct-send" href="${waLink(SHOP[lang].waAsk)}" target="_blank" rel="noopener"><span class="ct-sheen"></span>${ICONS.whatsapp}${sp.chat}</a>
-            <a class="sp-ghost" href="/contact?lang=${lang}">${sp.form} <span class="arw">→</span></a>
           </div>
         </div>
       </div>
@@ -233,7 +232,7 @@ const RENDER = {
     return `<section class="ct sp" id="ct"><div class="ct-dots" aria-hidden="true"></div>
       <div class="sp-hero">
         <p class="ct-kicker"><i></i>${p.kicker}</p>
-        <h1 aria-label="${esc(p.title2)}">${p.title2.split(' ').map((w, i, all) => `<span class="ct-w" aria-hidden="true"><span class="hero-word" style="--i:${i + 1}">${i === all.length - 1 ? `<span class="hero-flow">${w}</span>` : w}</span></span>`).join(' ')}</h1>
+        <h1 aria-label="${esc(p.title2)}">${p.title2.split(' ').map((w, i, all) => `<span class="ct-w" aria-hidden="true"><span class="hero-word" style="--i:${i + 1}">${i === all.length - 1 ? `<span class="hero-hl">${w}</span>` : w}</span></span>`).join(' ')}</h1>
         <p class="ct-lead">${p.intro}</p>
         <label class="sp-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           <input id="spSearch" type="search" autocomplete="off" placeholder="${p.searchPh}" aria-label="${p.searchPh}" /><kbd>/</kbd></label>
@@ -281,7 +280,7 @@ const RENDER = {
       <div class="ct-in">
         <div class="ct-copy">
           <p class="ct-kicker"><i></i>${p.kicker}</p>
-          <h1 aria-label="${esc(p.title2)}">${p.title2.split(' ').map((w, i, all) => `<span class="ct-w" aria-hidden="true"><span class="hero-word" style="--i:${i + 1}">${i === all.length - 1 ? `<span class="hero-flow">${w}</span>` : w}</span></span>`).join(' ')}</h1>
+          <h1 aria-label="${esc(p.title2)}">${p.title2.split(' ').map((w, i, all) => `<span class="ct-w" aria-hidden="true"><span class="hero-word" style="--i:${i + 1}">${i === all.length - 1 ? `<span class="hero-hl">${w}</span>` : w}</span></span>`).join(' ')}</h1>
           <p class="ct-lead">${p.intro}</p>
           <form class="ct-form" id="contactForm" novalidate>
             <div class="ct-two">
@@ -314,7 +313,7 @@ const RENDER = {
         <a class="ct-card" href="${MAP}" target="_blank" rel="noopener"><span class="ct-pin"><i></i>${ICONS.pin}</span><span><small>${p.shopH}</small><b>${p.address}</b><em>${p.map} →</em></span></a>
         <div class="ct-card"><span class="ct-ic"><svg class="ct-clock" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><line class="ct-hand-h" x1="12" y1="12" x2="12" y2="8.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line class="ct-hand-m" x1="12" y1="12" x2="15.6" y2="12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><span><small>${p.hoursH}</small><b>${CONTACT.hours?.[lang] || p.hours}</b></span></div>
         <a class="ct-card" href="${waLink(SHOP[lang].waAsk)}" target="_blank" rel="noopener"><span class="ct-ic wa"><i></i>${ICONS.whatsapp}</span><span><small>${p.waH}</small><b>${p.waBody}</b><em>${p.waBtn} →</em></span></a>
-        <a class="ct-card" href="${CONTACT.instagram}" target="_blank" rel="noopener"><span class="ct-ic ig">${ICONS.instagram}</span><span><small>Instagram</small><b dir="ltr">@darshop.lb</b><em>${p.followH} →</em></span></a>
+        <a class="ct-card" href="${CONTACT.instagram}" target="_blank" rel="noopener"><span class="ct-ic ig">${ICONS.instagram}</span><span><small>Instagram</small><b dir="ltr">@dar.shop.tools</b><em>${p.followH} →</em></span></a>
       </div>
     </section>`;
   },
@@ -330,6 +329,7 @@ function render() {
   $('main').innerHTML = RENDER[page](p);
   // The contact and support pages end with their own way to reach us, so they leave out the closing band.
   mountFooter($('foot'), lang, { cta: !['contact', 'support', 'faq'].includes(page) });
+  mountDotGrids(document, '.ct-dots');
   if (page === 'faq') initFaq();
   if (page === 'about') { requestAnimationFrame(revealStory); watchTitles(); }
   if (page === 'contact') previewMessage();

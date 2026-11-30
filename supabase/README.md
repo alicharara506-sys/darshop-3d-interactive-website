@@ -51,3 +51,25 @@ Tip: in Authentication settings, turn off public sign-ups so only accounts you c
 ## Still to do
 - Real prices from DAR (the seed uses SAKR's prices as placeholders).
 - Photos: move `public/products/catalog/` to Supabase Storage if the catalogue grows.
+
+## Admin panel update (2026-11-26 / 27)
+Run in **SQL Editor**, in this order (each is safe to run twice):
+1. `migrations/20261126000006_flat_delivery_fee.sql`: flat $5 delivery on every delivery order.
+2. `migrations/20261126000007_admin_v2.sql`: product names and descriptions in English, French and Arabic; the website's departments; product photos.
+3. `migrations/20261127000008_admin_structure.sql`: any department can have sub-categories; staff can add orders from WhatsApp chats, calls or the shop (`staff_create_order`); orders remember where they came from.
+
+## WhatsApp order alerts (DAR's team)
+When a customer places an order on the website, `functions/notify-new-order` sends a WhatsApp message to DAR's team through Meta's official WhatsApp Cloud API. Orders staff type in themselves are not announced.
+
+1. **Meta side** (business.facebook.com → WhatsApp Manager):
+   - Create or use DAR's Meta Business account and add a WhatsApp Business Account with a phone number for the API. That number can't stay on the normal WhatsApp app.
+   - Create a **system user** with a **permanent access token** (permission `whatsapp_business_messaging`).
+   - Create a message template, category **Utility**, language **English**, named e.g. `new_order_alert`, body:
+     `New order {{1}} from {{2}}. Items: {{3}}. Total: {{4}}. {{5}}. Open the admin panel to confirm it.`
+     Wait for Meta to approve it (usually minutes).
+2. **Deploy the function**: `supabase functions deploy notify-new-order` (or Supabase → Edge Functions → Deploy new function, paste `index.ts`).
+3. **Secrets** (Supabase → Edge Functions → Secrets): `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`, `NOTIFY_TO` (team numbers, international digits, comma separated, e.g. `96170123456`), `WHATSAPP_TEMPLATE` (`new_order_alert`), optional `WHATSAPP_TEMPLATE_LANG` (`en`).
+4. **Webhook**: Supabase → Database → Webhooks → Create: table `orders`, event **Insert**, type **Supabase Edge Functions**, function `notify-new-order`, method POST.
+5. Test: place an order on the website; each `NOTIFY_TO` number gets the alert within seconds. Errors show in Edge Functions → notify-new-order → Logs.
+
+Cost: Meta charges per "utility" conversation after the free monthly allowance; alerts to 1 or 2 staff numbers cost little. Until the secrets are set, the function does nothing (returns `not_configured`).

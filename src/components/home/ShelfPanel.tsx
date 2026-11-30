@@ -127,8 +127,8 @@ export function ShelfPanel({ initialLang }: { initialLang: Lang }) {
                   onClick={() => setSel(on ? { bay: -1, job: null } : { bay: -1, job: key })}
                   className={`hero-up h-8 flex-none cursor-pointer rounded-full border-0 px-3.5 text-[12.5px] font-semibold whitespace-nowrap transition-[background-color,color,box-shadow] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
                     on
-                      ? 'bg-brand text-white shadow-[0_8px_18px_-8px_rgba(255,90,31,.9)]'
-                      : 'bg-white/80 text-ink shadow-[inset_0_0_0_1px_rgba(21,23,26,.1)] hover:shadow-[inset_0_0_0_1px_rgba(255,90,31,.5)]'
+                      ? 'bg-brand text-white shadow-[0_8px_18px_-8px_rgba(217,79,30,.9)]'
+                      : 'bg-white/80 text-ink shadow-[inset_0_0_0_1px_rgba(21,23,26,.1)] hover:shadow-[inset_0_0_0_1px_rgba(217,79,30,.5)]'
                   }`}
                 >
                   {jobs[key]}
@@ -175,7 +175,7 @@ export function ShelfPanel({ initialLang }: { initialLang: Lang }) {
                           heroActions.addToOrder(priced.map((tool) => tool.product!.id))
                           setAdded(true)
                         }}
-                        className={`h-10 cursor-pointer rounded-full border-0 px-4 text-[13px] font-bold whitespace-nowrap text-white transition-[background-color,transform] duration-200 hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-default disabled:opacity-50 ${added ? 'bg-jadever' : 'bg-linear-to-b from-[#ff6a33] to-brand-deep shadow-[0_10px_22px_-10px_rgba(255,90,31,.9)]'}`}
+                        className={`h-10 cursor-pointer rounded-full border-0 px-4 text-[13px] font-bold whitespace-nowrap text-white transition-[background-color,transform] duration-200 hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-default disabled:opacity-50 ${added ? 'bg-jadever' : 'bg-linear-to-b from-[#e2602f] to-brand-deep shadow-[0_10px_22px_-10px_rgba(217,79,30,.9)]'}`}
                       >
                         {added ? `✓ ${t.added}` : t.addKit}
                       </button>
@@ -205,7 +205,7 @@ function BrandStory({ lang, bay }: { lang: Lang; bay: number }) {
       {brand && (
         <a
           href={`/shop?brand=${brand}&lang=${lang}`}
-          className="mt-4 inline-flex h-11 items-center rounded-full bg-linear-to-b from-[#ff6a33] to-brand-deep px-5 text-sm font-bold text-white no-underline shadow-[0_12px_26px_-12px_rgba(255,90,31,.9)] transition-transform duration-200 hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand tall:mt-2.5 tall:h-9 tall:text-[13px]"
+          className="mt-4 inline-flex h-11 items-center rounded-full bg-linear-to-b from-[#e2602f] to-brand-deep px-5 text-sm font-bold text-white no-underline shadow-[0_12px_26px_-12px_rgba(217,79,30,.9)] transition-transform duration-200 hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand tall:mt-2.5 tall:h-9 tall:text-[13px]"
         >
           {bay >= 0 ? copy.shopBtn.replace('{b}', stage!.t) : `${copy.hero.shop} →`}
         </a>

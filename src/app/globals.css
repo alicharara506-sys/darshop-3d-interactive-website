@@ -5,9 +5,9 @@
 @import 'tailwindcss/utilities.css' layer(utilities);
 
 @theme {
-  --color-brand: #ff5a1f;
-  --color-brand-deep: #e2480f;
-  --color-brand-soft: #ff9a3d;
+  --color-brand: #d94f1e;
+  --color-brand-deep: #b8401a;
+  --color-brand-soft: #eb8c4a;
   --color-ink: #15171a;
   --color-steel: #5d6066;
   --color-total: #0b7480;
@@ -30,7 +30,7 @@
   .hero-line { animation-name: hero-line; animation-duration: 1.1s; animation-timing-function: var(--hero-ease); transform-origin: left; }
   [dir='rtl'] .hero-line { transform-origin: right; }
   .hero-tick { animation-name: hero-tick; animation-duration: .45s; animation-timing-function: var(--hero-ease); transform-origin: top; }
-  .hero-flow { background-image: linear-gradient(90deg, #ff5a1f, #ff9a3d, #e2480f, #ff5a1f); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: hero-flow 7s linear infinite; }
+  .hero-flow { background-image: linear-gradient(90deg, #d94f1e, #eb8c4a, #b8401a, #d94f1e); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: hero-flow 7s linear infinite; }
   .hero-streak { animation: hero-streak 5s ease-in-out 1.8s infinite; }
   .hero-glide { animation: hero-glide 5s ease-in-out 1.6s infinite; }
   .hero-ping { animation: hero-ping 2s cubic-bezier(0, 0, .2, 1) infinite; }

@@ -128,29 +128,35 @@ Plate Carrier|JDTN1001|Hand Tools|9.00|plate-carrier-jadever-jdtn1001|2024/06/dc
 Cordless Screwdriver|JDCV4401|Cordless Drills|18.00|cordless-screwdriver-jadever-jdcv4401|2024/03/ccdcdcdcdcdcd-300x300.jpg
 Bronze Lock||Door Furniture, Ironmongery & Locks|2.00-4.00|bronze-lock-jadever|2024/03/dcdcdcdcdc-300x300.jpg"""
 
-# DAR shop categories = TOTAL's 11 official categories (totalbusiness.com/products).
+# DAR shop categories = TOTAL's 11 official categories (totalbusiness.com/products) plus DAR's
+# own trade categories: electrical, plumbing and building materials.
 # SAKR's 40+ categories are mapped onto them; a few items go by model-code prefix.
 CATEGORIES = {
     'power': ['Cordless Drills', 'Angle Grinders', 'Rotary Hammer', 'Blowers', 'Power Tools', 'Power Tools Bundles',
-              'Orbital Sanders', 'Soldering Tools', 'Paint Sprayers', 'Vacuum Cleaners', 'Washer Pressures and Accessories',
+              'Orbital Sanders', 'Paint Sprayers', 'Vacuum Cleaners', 'Washer Pressures and Accessories',
               'Flashlights & Work Lights'],
+    # DAR's own trade categories (2026-11-20): electrical, plumbing, building materials
+    'electrical': ['Soldering Tools', 'Electrical & Lighting', 'Electrician Measuring Tools'],
+    'plumbing': ['Pipe & Plumbing Tools'],
+    'building': ['Heavy Lifting Equipment'],
     'accessories': ['Batteries & Chargers', 'Cutting & Grinding Discs', 'Sanding Accessories', 'Tool Accessories',
-                    'Screwdriver Bits & Holders', 'Electrical & Lighting'],
+                    'Screwdriver Bits & Holders'],
     'generators': [],
     'welding': ['Welding Machines', 'Welding Accessories & Protection'],
-    'construction': ['Ladders', 'Heavy Lifting Equipment', 'Automotive Tools'],
+    'construction': ['Ladders', 'Automotive Tools'],
     'air': [],
     'pumps': [],
     'hand': ['Hand Tools', 'Hand Tool Sets', 'Pliers & Cutters', 'Screwdrivers & Hex Keys', 'Wrenches & Spanners', 'Hammers',
-             'Hand Saws', 'Finishing Tools', 'Striking Tools', 'Knives & Blades', 'Pipe & Plumbing Tools', 'Tool Bags',
+             'Hand Saws', 'Finishing Tools', 'Striking Tools', 'Knives & Blades', 'Tool Bags',
              'Tool Boxes', 'Tool Storage & Workshop Equipment', 'Door Furniture, Ironmongery & Locks', 'Safe Boxes',
              'Brushes & Rollers', 'Cleaning Tools & Supplies', 'Car Tools & Accessories'],
-    'measure': ['Measuring Tools', 'Electrician Measuring Tools'],
+    'measure': ['Measuring Tools'],
     'safety': ['Safety Footwear'],
     'garden': ['Gardening Power Tools', 'Gardening Tools', 'Water Sprinklers & Irrigation Supplies', 'Outdoor Living'],
 }
 TO_SHOP = {src: shop for shop, srcs in CATEGORIES.items() for src in srcs}
-BY_CODE = {'TAT': 'air', 'JDGA': 'air', 'TOSLL': 'measure'}  # TOTAL air tools, Jadever air blow gun, laser kit
+BY_CODE = {'TAT': 'air', 'JDGA': 'air', 'TOSLL': 'measure',  # TOTAL air tools, Jadever air blow gun, laser kit
+           'TOS23068': 'electrical', 'JDDZ1510': 'construction'}  # electrical test kit; saw table (filed under lifting)
 
 
 def shop_cat(code, cat):

@@ -1,8 +1,18 @@
-// Line icons for the 11 shop categories (drawn for DAR, in the style of
+// Line icons for the shop categories (drawn for DAR, in the style of
 // TOTAL's category row: a simple tool glyph inside a circle).
 const wrap = inner => `<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="22"/>${inner}</svg>`;
 
 export const CAT_ICONS = {
+  // wrench crossing a screwdriver (tools, the main category)
+  tools: wrap('<path d="M15 33l10-10"/><path d="M25 23a5 5 0 1 0 5-8l-3 3-3-1-1-3 3-3a5 5 0 0 0-1 12z"/><path d="M33 33L23 23"/><path d="M14 13l4 1 1 4-1 1-4-4z"/>'),
+  // washing machine (home appliances)
+  appliances: wrap('<rect x="14" y="12" width="20" height="24" rx="2.5"/><path d="M14 18h20"/><circle cx="24" cy="27" r="5.5"/><path d="M18 15h2M29 15h1"/>'),
+  // plug with a bolt (electrical)
+  electrical: wrap('<path d="M19 13v6M29 13v6"/><path d="M15 19h18v5a9 9 0 0 1-18 0z"/><path d="M24 33v3"/><path d="M25 21l-3 4h4l-3 4"/>'),
+  // pipe elbow with a drop (plumbing)
+  plumbing: wrap('<path d="M12 18h12a6 6 0 0 1 6 6v12"/><path d="M12 24h10v12"/><path d="M12 16v10M28 36h4"/><path d="M36 14c2 3 3 4.5 3 6a3 3 0 0 1-6 0c0-1.500 1-3 3-6z"/>'),
+  // brick wall (building materials)
+  building: wrap('<rect x="12" y="15" width="24" height="18" rx="1.5"/><path d="M12 21h24M12 27h24M20 15v6M28 15v6M16 21v6M24 21v6M32 21v6M20 27v6M28 27v6"/>'),
   // drill
   power: wrap('<path d="M12 18h17a3 3 0 0 1 3 3v1a3 3 0 0 1-3 3h-4l-2 9h-6l2-9h-7z"/><path d="M32 20h4M32 23h4"/><path d="M15 34h10"/>'),
   // saw blade

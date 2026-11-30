@@ -1,11 +1,20 @@
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
+import { MascotFeedback } from '@/components/mascot/MascotFeedback'
+import { SITE_URL, INDEXABLE } from '@/seo'
 
 import './globals.css'
+import '@/components/mascot/mascot.css'
 
+// Pages are indexed only once NEXT_PUBLIC_SITE_URL (the real domain) is set; see src/seo.ts.
 export const metadata: Metadata = {
-  title: 'DAR Building Materials Shop · Beirut',
-  robots: { index: false },
+  metadataBase: new URL(SITE_URL),
+  title: { default: 'DAR Building Materials | Building Materials Shop in Beirut, Lebanon', template: '%s' },
+  description: 'Building materials shop and online store in Beirut, Lebanon: tools, electrical, plumbing, building materials and home appliances. Official TOTAL and Jadever partner. Delivery across Lebanon.',
+  applicationName: 'DAR Building Materials',
+  robots: { index: INDEXABLE, follow: INDEXABLE },
+  openGraph: { siteName: 'DAR Building Materials', locale: 'en_US', alternateLocale: ['fr_FR', 'ar_LB'], type: 'website' },
+  other: { 'geo.region': 'LB-BA', 'geo.placename': 'Beirut' },
 }
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1 }
@@ -26,7 +35,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="stylesheet" href={FONTS} />
       </head>
-      <body>{children}</body>
+      <body><MascotFeedback />{children}</body>
     </html>
   )
 }

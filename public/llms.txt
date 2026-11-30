@@ -1,0 +1,31 @@
+# DAR Building Materials
+
+> Building materials shop and online store in Beirut, Lebanon. DAR Building Materials sells tools, electrical supplies, plumbing, building materials and home appliances, and is an official partner of TOTAL and Jadever tools. Customers order online (WhatsApp or Whish) with delivery across Lebanon, or visit the shop at Sfeir Raya Center, Beirut.
+
+## Key facts
+- Name: DAR Building Materials (also "DAR Shop", Instagram @dar.shop.tools)
+- Location: Sfeir Raya Center, Beirut, Lebanon
+- Opening hours: Monday to Friday 8am to 5pm, Saturday 8am to 2pm, closed Sunday
+- WhatsApp and phone: +961 79 390 105
+- Facebook: https://www.facebook.com/share/19w5hV3WDE/
+- Instagram: https://www.instagram.com/dar.shop.tools/
+- TikTok: https://www.tiktok.com/@dar.shop3
+- Email: info@edartrading.com
+- Google Maps: https://maps.app.goo.gl/HFoTF3n461y4u8Kc9
+- What it sells: power tools, hand tools, measuring tools, garden tools, welding machines, safety products, electrical supplies, plumbing supplies, building materials (cement), home appliances; painting supplies coming soon
+- Brands: official partner of TOTAL and Jadever; more brands coming
+- Ordering: add products online, then send the order on WhatsApp or pay online with Whish; stock and final price confirmed before payment
+- Delivery: across Lebanon in 2 to 5 days, flat $5 delivery fee; free pickup at the shop
+- Exchanges: only for products with a problem (fault or damage); products without a problem are not returned or exchanged
+- Prices: in US dollars
+- Brand representative: Mr. DAR, who guides customers on the website and in whose name the team answers on WhatsApp
+- Languages: English, French, Arabic
+
+## Pages
+- [Home](/): what DAR sells, with Mr. DAR
+- [Shop](/shop): full catalogue by department and brand
+- [About](/about): who DAR Building Materials is and how to buy
+- [Contact](/contact): WhatsApp, address and message form
+- [FAQ](/faq): ordering, delivery, payment and warranty
+- [Support](/support): delivery, payment, warranty and exchanges
+- Product pages: /product/{id}, one per product, with description and answers
