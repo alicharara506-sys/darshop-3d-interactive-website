@@ -1,10 +1,11 @@
 // The site header, shared by every page: glass bar, Shop and Brands mega menus,
 // product search (⌘K, Ctrl+K or /), cart, language menu and the phone menu.
 import { SHOP } from './shop-i18n.js';
-import { STR } from './i18n.js';
 import { CAT_ICONS } from './cat-icons.js';
+import { MAIN, ALL_CATS, subsOf, inCat, ALWAYS_OPEN, syncCategories } from './categories.js';
 import { showMascotSearch } from './components/mascot/feedback-events';
 import './site-nav.css';
+import './site-motion.css';
 
 export const NAV = {
   en: { home: 'Home', shop: 'Shop', about: 'About DAR', faq: 'FAQ', support: 'Support', contact: 'Contact us', menu: 'Menu', company: 'Company', help: 'Help',
@@ -18,10 +19,12 @@ export const NAV = {
     products: 'المنتجات', seeAll: q => `عرض كل نتائج «${q}»`, keyMove: 'للتنقل', keyOpen: 'للفتح', keyClose: 'للإغلاق' },
 };
 export const PAGES = ['about', 'faq', 'support', 'contact'];
-const CAT_ORDER = ['power', 'accessories', 'generators', 'welding', 'construction', 'air', 'pumps', 'hand', 'measure', 'safety', 'garden'];
+// 5 main categories; Tools' sub-categories are TOTAL's 11 (see categories.js).
 const BRAND_NAME = { total: 'TOTAL', jadever: 'Jadever' };
+// The Mr. DAR pose that runs across each category row in the phone menu.
+const FLOW_POSE = { tools: 'tools', electrical: 'electrical', plumbing: 'plumbing', building: 'building-materials', appliances: 'appliances' };
 const LANGS = { en: ['EN', 'English', 'EN'], fr: ['FR', 'Français', 'FR'], ar: ['عربي', 'العربية', 'ع'] };
-const href = (key, lang) => key === 'home' ? `/?lang=${lang}` : key === 'shop' ? `/shop?brand=all&lang=${lang}` : `/${key}?lang=${lang}`;
+const href = (key, lang) => key === 'home' ? `/?lang=${lang}` : key === 'shop' ? `/shop?brand=all&lang=${lang}#items` : `/${key}?lang=${lang}`;
 const shopUrl = (lang, extra = {}) => `/shop?${new URLSearchParams({ brand: 'all', lang, ...extra })}`;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const money = n => n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
@@ -30,7 +33,7 @@ const cartCount = () => { try { return Object.values(JSON.parse(localStorage.get
 
 
 const I = {
-  logo: '<svg viewBox="0 0 34 56" aria-hidden="true"><circle cx="8" cy="10" r="6" fill="none" stroke="#ff5a1f" stroke-width="3"/><rect x="22" y="0" width="4.5" height="56" fill="#ff5a1f"/></svg>',
+  logo: '<svg viewBox="0 0 34 56" aria-hidden="true"><circle cx="8" cy="10" r="6" fill="none" stroke="#d94f1e" stroke-width="3"/><rect x="22" y="0" width="4.5" height="56" fill="#d94f1e"/></svg>',
   search: '<svg class="h-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
   cart: '<svg class="h-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 1-.8L20 8H6.2"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>',
   chev: '<svg class="h-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg>',
@@ -57,20 +60,20 @@ function loadCatalog() {
   })().then((rows) => { catalog = rows; return rows; });
   return catalogLoad;
 }
-const heroOf = cat => catalog?.find(p => p.img && (!cat || p.cat === cat));
+const heroOf = cat => catalog?.find(p => p.img && (!cat || inCat(p, cat)));
 
 // el: the <header> element. opts: { lang, current, onLang(lang), onCart(), onProduct(id), onQuery(text) }
 // onCart / onProduct / onQuery let the shop act in place; other pages link to the shop.
 export function mountHeader(el, opts) {
-  let lang = opts.lang, openKey = null, openedBy = null, openY = 0, timer = 0, active = 0, applied = false;
+  let pillWatch = null, lang = opts.lang, openKey = null, openedBy = null, openY = 0, timer = 0, active = 0, applied = false;
   const $ = sel => el.querySelector(sel);
   const n = () => NAV[lang], sh = () => SHOP[lang];
 
-  const catLink = (c, cls) => `<a class="${cls}" href="${shopUrl(lang, { cat: c })}" data-h-c="${c}" data-h-prev="${c}"><i>${CAT_ICONS[c]}</i><span><b>${sh().cats[c]}</b><small></small></span></a>`;
-  const brandCard = b => `<a class="h-brand ${b}" href="/shop?brand=${b}&lang=${lang}" data-h-b="${b}">
-      <small>${n().partner}</small><strong>${BRAND_NAME[b]}</strong><p>${STR[lang].stages[b === 'total' ? 1 : 2].b}</p>
-      <span><em></em><u>${n().browse} ${I.arrow}</u></span></a>`;
-  const soonList = () => `<ul class="h-soon"><li><img src="/brands/schneider.svg" alt="Schneider Electric" /></li><li><img src="/brands/abb.svg" alt="ABB" /></li><li><b>Parkside</b></li></ul>`;
+  // Sub-categories have no icon: staff can add new ones in the admin, and those would have no drawing.
+  const catLink = (c, cls, icon = true) => `<a class="${cls}" href="${shopUrl(lang, { cat: c })}" data-h-c="${c}" data-h-prev="${c}">${icon ? `<i>${CAT_ICONS[c]}</i>` : ''}<span><b>${sh().cats[c]}</b><small></small></span></a>`;
+  // TOTAL and Jadever are Tools brands, so they only appear inside Tools (under its sub-categories).
+  const toolBrands = () => `<div class="h-tool-brands"><small>${n().partner}</small>${['total', 'jadever'].map(b =>
+    `<a class="h-tb ${b}" href="${shopUrl(lang, { cat: 'tools', brand: b })}" data-h-b="${b}" dir="ltr"><b>${BRAND_NAME[b]}</b><em></em></a>`).join('')}</div>`;
 
   function html() {
     const t = n(), cur = opts.current;
@@ -86,11 +89,10 @@ export function mountHeader(el, opts) {
     const cartInner = `${I.cart}<span class="h-badge" id="hCount"></span>`;
     return `<div class="h-wrap">
       <div class="h-bar">
-        <a class="h-logo" href="${href('home', lang)}" aria-label="DAR Building Materials Shop">${I.logo}<span><b>DAR</b><small>Building Materials <em>Shop</em></small></span></a>
+        <a class="h-logo" href="${href('home', lang)}" aria-label="DAR Building Materials Shop"><img class="h-logo-img" src="/brand/dar-shop-logo.webp?v=3" alt="" width="720" height="279" decoding="async"></a>
         <nav class="h-links" aria-label="${t.menu}">
           <span class="h-pill" aria-hidden="true"></span>
           <button type="button" class="h-link ${cur === 'shop' ? 'on' : ''}" data-h-menu="shop" aria-expanded="false" aria-controls="hPanel">${t.shop}${I.chev}</button>
-          <button type="button" class="h-link" data-h-menu="brands" aria-expanded="false" aria-controls="hPanel">${t.brands}${I.chev}</button>
           ${links}
         </nav>
         <div class="h-acts">
@@ -107,12 +109,9 @@ export function mountHeader(el, opts) {
       </div>
       <div class="h-panel" id="hPanel">
         <div class="h-pane" data-h-pane="shop">
-          <div class="h-cats">${CAT_ORDER.map(c => catLink(c, 'h-cat')).join('')}</div>
+          <div class="h-cats-col"><div class="h-cats">${MAIN.map(c => catLink(c, 'h-cat')).join('')}</div>
+            ${MAIN.filter(d => subsOf(d).length).map(d => `<p class="h-cats-h">${sh().cats[d]}</p><div class="h-cats h-cats-sub">${subsOf(d).map(c => catLink(c, 'h-cat', false)).join('')}</div>${d === 'tools' ? toolBrands() : ''}`).join('')}</div>
           <a class="h-prev" id="hPrev" href="${href('shop', lang)}"><span class="h-prev-pic" id="hPrevPic"></span><b id="hPrevName">${sh().all}</b><small id="hPrevSub"></small><u>${t.browse} ${I.arrow}</u></a>
-        </div>
-        <div class="h-pane h-pane-brands" data-h-pane="brands">
-          ${brandCard('total')}${brandCard('jadever')}
-          <div class="h-soon-col"><small>${STR[lang].soon}</small>${soonList()}</div>
         </div>
       </div>
     </div>
@@ -125,13 +124,14 @@ export function mountHeader(el, opts) {
       </div>
     </dialog>
     <dialog class="h-sheet" aria-label="${t.menu}">
-      <div class="h-sh-head"><a class="h-logo" href="${href('home', lang)}" aria-label="DAR Building Materials Shop">${I.logo}<span><b>DAR</b><small>Building Materials <em>Shop</em></small></span></a><button type="button" class="h-ico" data-h-act="closeDialog" aria-label="${t.close}">${I.close}</button></div>
-      <nav class="h-sh-nav" aria-label="${t.menu}">
-        <a class="${cur === 'home' ? 'on' : ''}" href="${href('home', lang)}">${t.home}</a>
-        <details ${cur === 'shop' ? 'open' : ''}><summary class="${cur === 'shop' ? 'on' : ''}">${t.shop}${I.chev}</summary><div class="h-sh-cats"><a class="h-sh-all" href="${href('shop', lang)}">${sh().all} ${I.arrow}</a>${CAT_ORDER.map(c => catLink(c, 'h-cat')).join('')}</div></details>
-        <details><summary>${t.brands}${I.chev}</summary><div class="h-sh-brands">${brandCard('total')}${brandCard('jadever')}<div class="h-soon-col"><small>${STR[lang].soon}</small>${soonList()}</div></div></details>
-        ${PAGES.map(k => `<a class="${k === cur ? 'on' : ''}" href="${href(k, lang)}">${k === 'about' ? t.aboutShort : k === 'contact' ? t.contactShort : t[k]}</a>`).join('')}
-      </nav>
+      <div class="h-sh-head"><a class="h-logo" href="${href('home', lang)}" aria-label="DAR Building Materials Shop"><img class="h-logo-img" src="/brand/dar-shop-logo.webp?v=3" alt="" width="720" height="279" decoding="async"></a><button type="button" class="h-ico" data-h-act="closeDialog" aria-label="${t.close}">${I.close}</button></div>
+      <div class="h-sh-body">
+        <nav class="h-bubbles" aria-label="${t.menu}">${['home', 'shop', ...PAGES].map((k, i) => `<a class="h-bub ${k === cur ? 'on' : ''}" href="${href(k, lang)}" style="--k:${i};--r:${[-4, 3, -2, 4, -3, 2][i]}deg" ${k === cur ? 'aria-current="page"' : ''}>${k === 'about' ? t.aboutShort : k === 'contact' ? t.contactShort : t[k]}</a>`).join('')}</nav>
+        <p class="h-flow-h">${sh().categories}</p>
+        <nav class="h-flow" aria-label="${sh().categories}">${MAIN.map((c, i) => `<a class="h-flow-row" href="${shopUrl(lang, { cat: c })}" data-h-c="${c}" style="--k:${i}"><span class="h-flow-label">${sh().cats[c]}</span><small></small>
+          <span class="h-flow-mq" aria-hidden="true"><span class="h-flow-track">${Array.from({ length: 8 }, () => `<b>${sh().cats[c]}</b><img src="/mascot/${FLOW_POSE[c] || 'point'}.webp?v=4" alt="" loading="lazy" decoding="async">`).join('')}</span></span></a>`).join('')}</nav>
+        ${MAIN.filter(d => subsOf(d).length).map(d => `<details class="h-sh-tools"><summary>${sh().cats[d]} · ${n().browse}${I.chev}</summary><div class="h-sh-cats">${subsOf(d).map(c => catLink(c, 'h-cat h-cat-sub', false)).join('')}${d === 'tools' ? toolBrands() : ''}</div></details>`).join('')}
+      </div>
       <div class="h-sh-foot">
         <div class="h-sh-langs" role="group" aria-label="${t.language}">${Object.keys(LANGS).map(l => `<button type="button" lang="${l}" data-h-lang="${l}" class="${l === lang ? 'on' : ''}">${LANGS[l][1]}</button>`).join('')}</div>
         ${cur === 'shop' ? '' : `<a class="h-cta" href="${href('shop', lang)}">${t.shopNow} ${I.arrow}</a>`}
@@ -144,9 +144,10 @@ export function mountHeader(el, opts) {
     if (!catalog || applied) return;
     applied = true;
     el.querySelectorAll('[data-h-c]').forEach((a) => {
-      const count = catalog.filter(p => p.cat === a.dataset.hC).length;
-      a.querySelector('small').textContent = count ? sh().count(count) : sh().soonCat;
-      if (!count) { a.classList.add('off'); a.removeAttribute('href'); a.setAttribute('aria-disabled', 'true'); }
+      const count = catalog.filter(p => inCat(p, a.dataset.hC)).length;
+      const open = ALWAYS_OPEN.includes(a.dataset.hC);
+      a.querySelector('small').textContent = count ? sh().count(count) : open ? sh().askCat : sh().soonCat;
+      if (!count && !open) { a.classList.add('off'); a.removeAttribute('href'); a.setAttribute('aria-disabled', 'true'); }
     });
     el.querySelectorAll('[data-h-b]').forEach((a) => { a.querySelector('em').textContent = sh().count(catalog.filter(p => p.brand === a.dataset.hB).length); });
     setPreview(null);
@@ -154,7 +155,7 @@ export function mountHeader(el, opts) {
   }
   function setPreview(cat) {
     const pic = $('#hPrevPic'), hero = catalog && heroOf(cat);
-    const count = catalog ? (cat ? catalog.filter(p => p.cat === cat).length : catalog.length) : 0;
+    const count = catalog ? (cat ? catalog.filter(p => inCat(p, cat)).length : catalog.length) : 0;
     $('#hPrevName').textContent = cat ? sh().cats[cat] : sh().all;
     $('#hPrevSub').textContent = count ? sh().count(count) : '';
     $('#hPrev').href = cat ? shopUrl(lang, { cat }) : href('shop', lang);
@@ -165,9 +166,12 @@ export function mountHeader(el, opts) {
 
   // ---------- mega menus ----------
   function sizePanel() { const pane = $(`[data-h-pane="${openKey}"]`); if (pane) $('.h-panel').style.height = `${pane.offsetHeight}px`; }
+  // Pill nav: with nothing pointed at, the pill rests on the page you are on.
   function movePill(link) {
     const pill = $('.h-pill');
-    if (!link) { pill.classList.remove('on'); return; }
+    if (!pill) return;
+    link ||= $('.h-links .h-link.on');
+    if (!link || !link.offsetWidth) { pill.classList.remove('on'); return; }
     pill.style.width = `${link.offsetWidth}px`;
     pill.style.transform = `translateX(${link.offsetLeft}px)`;
     pill.classList.add('on');
@@ -199,24 +203,24 @@ export function mountHeader(el, opts) {
   // ---------- search ----------
   function matches(text) {
     const words = fold(text).split(/\s+/).filter(Boolean);
-    const cats = CAT_ORDER.filter(c => words.every(w => fold(sh().cats[c]).includes(w)) && catalog?.some(p => p.cat === c));
+    const cats = ALL_CATS.filter(c => words.every(w => fold(sh().cats[c]).includes(w)) && catalog?.some(p => inCat(p, c)));
     const list = (catalog || []).filter((p) => { const hay = fold(`${p.name} ${p.code} ${BRAND_NAME[p.brand]} ${sh().cats[p.cat]}`); return words.every(w => hay.includes(w)); });
     return { cats, list };
   }
   function renderResults() {
     const input = $('#hInput'), text = input.value.trim(), t = n(), box = $('#hResults');
-    const catRow = c => `<a class="h-r" role="option" href="${shopUrl(lang, { cat: c })}"><i class="h-r-ic">${CAT_ICONS[c]}</i><span><b>${sh().cats[c]}</b><small>${sh().count(catalog.filter(p => p.cat === c).length)}</small></span>${I.arrow}</a>`;
+    const catRow = c => `<a class="h-r" role="option" href="${shopUrl(lang, { cat: c })}"><i class="h-r-ic">${CAT_ICONS[c]}</i><span><b>${sh().cats[c]}</b><small>${sh().count(catalog.filter(p => inCat(p, c)).length)}</small></span>${I.arrow}</a>`;
     const { cats, list } = text && catalog ? matches(text) : { cats: [], list: [] };
     const empty = Boolean(catalog && text && !cats.length && !list.length);
     box.hidden = empty;
     input.setAttribute('aria-expanded', String(Boolean(catalog) && !empty));
     showMascotSearch($('#hMascotSearch'), lang, 'header', empty);
     if (!catalog) { box.innerHTML = ''; return; }
-    if (!text) box.innerHTML = `<p class="h-r-h">${sh().categories}</p>${CAT_ORDER.filter(c => catalog.some(p => p.cat === c)).map(catRow).join('')}`;
+    if (!text) box.innerHTML = `<p class="h-r-h">${sh().categories}</p>${MAIN.filter(c => catalog.some(p => inCat(p, c))).map(catRow).join('')}`;
     else {
       box.innerHTML = empty ? '' : `
         ${cats.length ? `<p class="h-r-h">${sh().categories}</p>${cats.slice(0, 3).map(catRow).join('')}` : ''}
-        ${list.length ? `<p class="h-r-h">${t.products}</p>${list.slice(0, 6).map(p => `<a class="h-r" role="option" data-h-pid="${esc(p.id)}" href="${shopUrl(lang, { open: p.id })}">
+        ${list.length ? `<p class="h-r-h">${t.products}</p>${list.slice(0, 6).map(p => `<a class="h-r" role="option" data-h-pid="${esc(p.id)}" href="/product/${encodeURIComponent(p.id)}?lang=${lang}">
           <i class="h-r-pic">${p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy" />` : CAT_ICONS[p.cat] || ''}</i>
           <span><b>${esc(p.name)}</b><small>${BRAND_NAME[p.brand]}${p.code ? ` · ${esc(p.code)}` : ''}</small></span><em>$${money(p.refPrice)}</em></a>`).join('')}
         <a class="h-r h-r-all" role="option" data-h-query href="${shopUrl(lang, { q: text })}"><span><b>${esc(t.seeAll(text))}</b></span>${I.arrow}</a>` : ''}`;
@@ -256,6 +260,12 @@ export function mountHeader(el, opts) {
     const count = cartCount();
     $('#hCount').textContent = count || '';
     $('.h-cart').classList.toggle('has', count > 0);
+    // Navbar menu: each link in the Shop dropdown rises in a beat after the one before.
+    el.querySelectorAll('.h-pane .h-cat, .h-pane .h-tb').forEach((a, i) => a.style.setProperty('--k', i));
+    pillWatch?.disconnect();
+    pillWatch = new ResizeObserver(() => { if (!openKey) movePill(null); });
+    pillWatch.observe($('.h-links'));
+    requestAnimationFrame(() => movePill(null));
     applyCatalog();
   }
 
@@ -263,6 +273,14 @@ export function mountHeader(el, opts) {
   el.addEventListener('click', (e) => {
     const t = e.target;
     if (t.matches('dialog')) return closeDialogs(); // the backdrop
+    // Flowing menu on a phone: the orange strip sweeps over the tapped row, then the shop opens.
+    const flow = t.closest('.h-flow-row');
+    if (flow && !flow.classList.contains('tap') && !matchMedia('(hover: hover)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      e.preventDefault();
+      flow.classList.add('tap');
+      setTimeout(() => { location.href = flow.href; }, 380);
+      return;
+    }
     const menuBtn = t.closest('[data-h-menu]');
     if (menuBtn) {
       const key = menuBtn.dataset.hMenu;
@@ -360,5 +378,8 @@ export function mountHeader(el, opts) {
 
   render();
   onScroll();
+  // Departments or sub-categories added in the admin panel: redraw the menu once they arrive.
+  addEventListener('dar-cats', () => render());
+  syncCategories();
   return { setLang(l) { if (l !== lang) { lang = l; render(); } }, setCart };
 }

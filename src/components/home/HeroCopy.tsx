@@ -58,7 +58,7 @@ export function Ruler({ start }: { start: number }) {
           />
         ))}
       </div>
-      <span className="hero-glide absolute -top-[3px] size-2 rounded-full bg-brand shadow-[0_0_0_3px_rgba(255,90,31,.2)]" />
+      <span className="hero-glide absolute -top-[3px] size-2 rounded-full bg-brand shadow-[0_0_0_3px_rgba(217,79,30,.2)]" />
     </div>
   )
 }
@@ -69,7 +69,7 @@ export function Ruler({ start }: { start: number }) {
 function HeroButton({ href, primary, children }: { href: string; primary?: boolean; children: ReactNode }) {
   const x = useMotionValue(0)
   const y = useMotionValue(0)
-  const spotlight = useMotionTemplate`radial-gradient(130px circle at ${x}px ${y}px, ${primary ? 'rgba(255,255,255,.38)' : 'rgba(255,90,31,.14)'}, transparent 70%)`
+  const spotlight = useMotionTemplate`radial-gradient(130px circle at ${x}px ${y}px, ${primary ? 'rgba(255,255,255,.38)' : 'rgba(217,79,30,.14)'}, transparent 70%)`
   const follow = (event: PointerEvent<HTMLAnchorElement>) => {
     const box = event.currentTarget.getBoundingClientRect()
     x.set(event.clientX - box.left)
@@ -83,8 +83,8 @@ function HeroButton({ href, primary, children }: { href: string; primary?: boole
       whileTap={{ scale: 0.97 }}
       className={`group/cta pointer-events-auto relative inline-flex h-12 items-center gap-2.5 overflow-hidden rounded-full px-6 text-[15px] font-bold whitespace-nowrap no-underline transition-shadow duration-300 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-brand tall:h-11 tall:min-w-0 tall:flex-1 tall:justify-center tall:gap-1.5 tall:px-3 tall:text-[13px] squat:h-10 squat:px-4 squat:text-[13px] ${
         primary
-          ? 'bg-linear-to-b from-[#ff6a33] to-brand-deep text-white shadow-[0_14px_30px_-12px_rgba(255,90,31,.85),inset_0_1px_0_rgba(255,255,255,.35)] hover:shadow-[0_18px_40px_-10px_rgba(255,90,31,.95),inset_0_1px_0_rgba(255,255,255,.35)]'
-          : 'bg-white/65 text-ink shadow-[inset_0_0_0_1px_rgba(21,23,26,.1)] hover:bg-white hover:shadow-[inset_0_0_0_1px_rgba(255,90,31,.45),0_12px_26px_-14px_rgba(255,90,31,.6)]'
+          ? 'bg-linear-to-b from-[#e2602f] to-brand-deep text-white shadow-[0_14px_30px_-12px_rgba(217,79,30,.85),inset_0_1px_0_rgba(255,255,255,.35)] hover:shadow-[0_18px_40px_-10px_rgba(217,79,30,.95),inset_0_1px_0_rgba(255,255,255,.35)]'
+          : 'bg-white/65 text-ink shadow-[inset_0_0_0_1px_rgba(21,23,26,.1)] hover:bg-white hover:shadow-[inset_0_0_0_1px_rgba(217,79,30,.45),0_12px_26px_-14px_rgba(217,79,30,.6)]'
       }`}
     >
       {primary && (
@@ -158,9 +158,9 @@ export function HeroBackdrop() {
   return (
     <div aria-hidden="true" className="pin-out pointer-events-none fixed inset-0 overflow-hidden tall:hidden">
       <div className="absolute inset-0 [mask-image:linear-gradient(to_right,#000_22%,transparent_50%)] rtl:[mask-image:linear-gradient(to_left,#000_22%,transparent_50%)]">
-        <div className="hero-breathe absolute top-[12%] -left-[10%] h-[80vh] w-[56vw] rounded-full bg-[radial-gradient(closest-side,rgba(255,122,51,.2),transparent)] rtl:right-[-10%] rtl:left-auto" />
+        <div className="hero-breathe absolute top-[12%] -left-[10%] h-[80vh] w-[56vw] rounded-full bg-[radial-gradient(closest-side,rgba(229,109,55,.2),transparent)] rtl:right-[-10%] rtl:left-auto" />
         <div className="absolute inset-0 opacity-70 [mask-image:radial-gradient(90%_70%_at_20%_50%,#000,transparent)] rtl:[mask-image:radial-gradient(90%_70%_at_80%_50%,#000,transparent)]" style={dots('rgba(21,23,26,.1)')} />
-        <motion.div className="absolute inset-0" style={{ ...dots('rgba(255,90,31,.85)'), maskImage: mask, WebkitMaskImage: mask }} />
+        <motion.div className="absolute inset-0" style={{ ...dots('rgba(217,79,30,.85)'), maskImage: mask, WebkitMaskImage: mask }} />
       </div>
     </div>
   )

@@ -1,4 +1,4 @@
-:root { --o: #ff5a1f; --ink: #111; --grey: #5d6066; --bg: #e6e7e9; }
+:root { --o: #d94f1e; --ink: #111; --grey: #5d6066; --bg: #e6e7e9; }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: Montserrat, Arial, sans-serif; }
 html[dir="rtl"] body { font-family: Cairo, Montserrat, Arial, sans-serif; }
@@ -68,7 +68,7 @@ body.short .gauge { right: 14px; bottom: 12px; }
 .bay-label small { font-size: 12px; font-weight: 600; color: var(--grey); }
 .bay-label.total b { color: #0b7480; } .bay-label.jadever b { color: #1f7a37; }
 .bay-label.soon b { font-style: normal; font-weight: 700; font-size: clamp(18px, 1.8vw, 26px); color: #7b7d82; }
-.bay-label.soon small { color: #e2480f; letter-spacing: .02em; }
+.bay-label.soon small { color: #b8401a; letter-spacing: .02em; }
 .bay-label.dim { opacity: .45; filter: saturate(.6); }
 .bay-label.focus b { text-shadow: 0 6px 24px rgba(255,255,255,.9); }
 a.bay-label:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
@@ -88,10 +88,10 @@ html[dir="rtl"] .bay-label.soon b { font-family: Cairo, Montserrat, sans-serif; 
 .sc-price small { font-size: 12px; font-weight: 600; color: #8b8e93; }
 .sc-cat { margin-top: 4px !important; font-size: 12.5px; color: var(--grey); }
 .sc-acts { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
-.sc-add { border: 0; cursor: pointer; font: 700 13px Montserrat, Cairo, sans-serif; color: #fff; background: linear-gradient(#ff6a33, #e2480f); padding: 9px 14px; border-radius: 999px; white-space: nowrap; box-shadow: 0 10px 20px -10px rgba(255,90,31,.9); transition: transform .2s, filter .2s; }
+.sc-add { border: 0; cursor: pointer; font: 700 13px Montserrat, Cairo, sans-serif; color: #fff; background: linear-gradient(#e2602f, #b8401a); padding: 9px 14px; border-radius: 999px; white-space: nowrap; box-shadow: 0 10px 20px -10px rgba(217,79,30,.9); transition: transform .2s, filter .2s; }
 .sc-add:hover { transform: translateY(-1px); filter: brightness(1.05); }
 .sc-add.done { background: #1f7a37; box-shadow: none; }
-.sc-view { font-size: 13px; font-weight: 700; color: #e2480f; text-decoration: none; white-space: nowrap; }
+.sc-view { font-size: 13px; font-weight: 700; color: #b8401a; text-decoration: none; white-space: nowrap; }
 .sc-view span { display: inline-block; transition: transform .25s; }
 .sc-view:hover span { transform: translateX(3px); }
 html[dir="rtl"] .sc-view span { transform: scaleX(-1); }

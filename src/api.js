@@ -16,16 +16,19 @@ const withTimeout = (promise, ms = 8000) => Promise.race([
 ]);
 
 // Products from the database, in the same shape the shop already uses.
-export async function loadProducts() {
+// The name follows the page language when the admin entered a French or Arabic name (2026-11-26).
+export async function loadProducts(lang = 'en') {
   if (!LIVE) return null;
   const { data, error } = await withTimeout(supabase.from('products')
-    .select('id, brand_id, category_id, code, name, price_usd, price_max_usd, image_url, popularity')
+    .select('*')
     .order('popularity', { ascending: true }));
   if (error) throw error;
-  return data.map((p, i) => ({
-    id: p.id, brand: p.brand_id, cat: p.category_id, code: p.code || '', name: p.name,
+  return data.filter(p => p.active !== false).map((p, i) => ({
+    id: p.id, brand: p.brand_id, cat: p.category_id, code: p.code || '',
+    name: (lang === 'fr' ? p.name_fr : lang === 'ar' ? p.name_ar : '')?.trim() || p.name, stock: p.stock_status,
     refPrice: Number(p.price_usd), refPriceMax: p.price_max_usd == null ? null : Number(p.price_max_usd),
-    img: p.image_url || null, rank: p.popularity ?? i,
+    // catalogue photos are now light .webp files (2026-11-26); older rows may still name the .png/.jpg
+    img: p.image_url ? p.image_url.replace(/^(\/products\/catalog\/[^/?]+)\.(png|jpe?g)$/i, '$1.webp') : null, rank: p.popularity ?? i,
   }));
 }
 
@@ -48,6 +51,14 @@ export async function sendContactMessage(fields, lang) {
   const { data, error } = await withTimeout(supabase.rpc('send_contact_message', { p: { ...fields, lang } }));
   if (error) throw error;
   return data;
+}
+
+// Departments and sub-categories edited in the admin panel (cached for the page).
+let catsLoad = null;
+export function loadCategories() {
+  if (!LIVE) return Promise.resolve(null);
+  catsLoad ??= withTimeout(supabase.from('categories').select('*').order('sort')).then(({ data, error }) => { if (error) throw error; return data; });
+  return catsLoad;
 }
 
 // Contact details edited in the admin panel (site_settings table).

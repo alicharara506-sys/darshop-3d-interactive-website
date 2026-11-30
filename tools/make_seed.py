@@ -12,19 +12,24 @@ catalog = json.loads((ROOT / 'data/catalog-sakr.json').read_text(encoding='utf8'
 photos = json.loads((ROOT / 'data/photos.json').read_text())
 
 BRANDS = [('total', 'TOTAL', '#0b7480', 1), ('jadever', 'Jadever', '#1f7a37', 2)]
-# TOTAL's 11 categories (same order and names as the website)
+# Shop categories (leaf categories, in the website's order). The website groups the last 11
+# (TOTAL's categories) under its main category Tools; see src/categories.js.
 CATS = [
+    ('electrical', 'Electrical', 'Électricité', 'كهربا'),
+    ('plumbing', 'Plumbing', 'Plomberie', 'صحّية'),
+    ('building', 'Building Materials', 'Matériaux de construction', 'مواد بناء'),
+    ('appliances', 'Home Appliances', 'Électroménager', 'أجهزة منزلية'),
     ('power', 'Power Tools', 'Outillage électrique', 'عدّة كهربائية'),
     ('accessories', 'Power Tools Accessories', 'Accessoires d’outillage', 'ملحقات العدّة الكهربائية'),
-    ('generators', 'Generators', 'Groupes électrogènes', 'مولّدات'),
-    ('welding', 'Welding Machines', 'Postes à souder', 'ماكينات لحام'),
-    ('construction', 'Small Construction Equipment', 'Petit matériel de chantier', 'معدّات بناء صغيرة'),
-    ('air', 'Air Tools', 'Outils pneumatiques', 'عدّة هوائية'),
-    ('pumps', 'Water Pumps', 'Pompes à eau', 'مضخات مياه'),
     ('hand', 'Hand Tools', 'Outils à main', 'أدوات يدوية'),
     ('measure', 'Measuring Tools', 'Outils de mesure', 'أدوات قياس'),
-    ('safety', 'Safety Products', 'Équipements de sécurité', 'معدّات سلامة'),
     ('garden', 'Garden Tools', 'Outils de jardin', 'أدوات حديقة'),
+    ('construction', 'Small Construction Equipment', 'Petit matériel de chantier', 'معدّات بناء صغيرة'),
+    ('welding', 'Welding Machines', 'Postes à souder', 'ماكينات لحام'),
+    ('air', 'Air Tools', 'Outils pneumatiques', 'عدّة هوائية'),
+    ('safety', 'Safety Products', 'Équipements de sécurité', 'معدّات سلامة'),
+    ('generators', 'Generators', 'Groupes électrogènes', 'مولّدات'),
+    ('pumps', 'Water Pumps', 'Pompes à eau', 'مضخات مياه'),
 ]
 
 

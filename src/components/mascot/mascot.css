@@ -27,7 +27,7 @@
   position: relative;
   flex: none;
   block-size: var(--mascot-height);
-  inline-size: calc(var(--mascot-height) * .65);
+  inline-size: calc(var(--mascot-height) * 2 / 3);
 }
 .mascot:dir(rtl) .mascot-art[data-flip='true'] { scale: -1 1; }
 .mascot-image, .mascot-video, .mascot-video video {

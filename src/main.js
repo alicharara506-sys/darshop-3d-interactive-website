@@ -101,7 +101,7 @@ const recess = new THREE.MeshBasicMaterial({ color: 0x4a4e55 });
 const BAYS = [
   { brand: 'total', glow: '14,138,151', soft: '#eef8f9' },
   { brand: 'jadever', glow: '45,148,71', soft: '#f0f7ee' },
-  { brand: 'soon', glow: '255,90,31', soft: '#f7f4f1' },
+  { brand: 'soon', glow: '217,79,30', soft: '#f7f4f1' },
 ];
 // Brands announced on the coming-soon bay, one per shelf (top to bottom).
 // logo: file in /public/brands (from Wikimedia Commons); aspect = width / height.
@@ -156,7 +156,7 @@ function plaqueTexture({ name, logo, aspect }) {
     g.save(); g.shadowColor = 'rgba(20,22,26,.18)'; g.shadowBlur = 18; g.shadowOffsetY = 6;
     g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(14, 10, 996, 270, 30); g.fill(); g.restore();
     g.fillStyle = '#fff1ea'; g.beginPath(); g.roundRect(782, 30, 200, 52, 26); g.fill();
-    g.fillStyle = '#e2480f'; g.font = '700 30px Montserrat, Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('SOON', 882, 57);
+    g.fillStyle = '#b8401a'; g.font = '700 30px Montserrat, Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('SOON', 882, 57);
   };
   card();
   if (!logo) { g.fillStyle = '#2b2e33'; g.font = '800 120px Montserrat, Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, 470, 160); }
@@ -372,9 +372,9 @@ function radialTexture(stops) {
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 const softMat = map => new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, fog: false, toneMapped: false });
-const halo = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), softMat(radialTexture([[0, 'rgba(255,255,255,.95)'], [0.34, 'rgba(255,240,228,.62)'], [0.62, 'rgba(255,170,120,.16)'], [1, 'rgba(255,150,90,0)']])));
+const halo = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), softMat(radialTexture([[0, 'rgba(255,255,255,.95)'], [0.34, 'rgba(255,240,228,.62)'], [0.62, 'rgba(240,160,122,.16)'], [1, 'rgba(234,138,92,0)']])));
 halo.renderOrder = -2; scene.add(halo);
-const pool = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), softMat(radialTexture([[0, 'rgba(20,22,26,.3)'], [0.5, 'rgba(20,22,26,.14)'], [0.78, 'rgba(255,110,50,.05)'], [1, 'rgba(255,110,50,0)']])));
+const pool = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), softMat(radialTexture([[0, 'rgba(20,22,26,.3)'], [0.5, 'rgba(20,22,26,.14)'], [0.78, 'rgba(224,92,45,.05)'], [1, 'rgba(224,92,45,0)']])));
 pool.rotation.x = -Math.PI / 2; pool.renderOrder = -1; scene.add(pool);
 const rimWarm = new THREE.DirectionalLight(0xffa566, 1.3); rimWarm.position.set(-6, 3, -4); scene.add(rimWarm);
 const rimCool = new THREE.DirectionalLight(0xc4ecff, 0.9); rimCool.position.set(6, 2.5, -3); scene.add(rimCool);

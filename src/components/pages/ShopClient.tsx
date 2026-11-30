@@ -17,7 +17,6 @@ export function ShopClient() {
       <header className="h" id="head" />
 
       <section className="sh-hero" id="hero">
-        <div className="sh-dots" aria-hidden="true" />
         <div className="sh-hero-in" id="heroText" />
       </section>
 
