@@ -5,21 +5,25 @@
 // server to create the payment; until then the Whish step shows a confirmation
 // screen and no money is taken.
 
-import { companyLinksHTML } from './site-nav.js';
 
 // Shop contact details. Fill in the missing ones before launch.
 export const CONTACT = {
-  whatsapp: '',                                        // e.g. '96179004108' (not confirmed yet)
-  instagram: 'https://www.instagram.com/darshop.lb/',  // @darshop.lb
-  facebook: '',                                        // page URL not known yet
-  tiktok: '',                                          // profile URL not known yet
+  whatsapp: '96179390105',                             // +961 79 390 105 (confirmed 2026-11-29)
+  instagram: 'https://www.instagram.com/dar.shop.tools/',  // @dar.shop.tools
+  facebook: 'https://www.facebook.com/share/19w5hV3WDE/',
+  tiktok: 'https://www.tiktok.com/@dar.shop3',
   hours: null,                                         // { en, fr, ar } from the admin panel
 };
 // Overwrite the defaults with what the admin saved in Supabase (site_settings).
 export function applySettings(s) {
   if (!s) return;
-  for (const k of ['whatsapp', 'instagram', 'facebook', 'tiktok']) if (k in s) CONTACT[k] = s[k] || '';
-  if (s.hours_en || s.hours_fr || s.hours_ar) CONTACT.hours = { en: s.hours_en, fr: s.hours_fr, ar: s.hours_ar };
+  // An empty value in the admin keeps the confirmed default above, so a blank field never breaks the buttons.
+  for (const k of ['whatsapp', 'instagram', 'facebook', 'tiktok']) if (s[k]) CONTACT[k] = s[k];
+  // The shop's old Instagram (@darshop.lb) was replaced by @dar.shop.tools on 2026-11-29; never send people to it.
+  if (/darshop\.lb/i.test(CONTACT.instagram)) CONTACT.instagram = 'https://www.instagram.com/dar.shop.tools/';
+  // The first seed said "hours to confirm"; ignore that placeholder so the real hours in the code show.
+  const placeholder = v => !v || /confirm|قيد التأكيد/i.test(v);
+  if (![s.hours_en, s.hours_fr, s.hours_ar].every(placeholder)) CONTACT.hours = { en: s.hours_en, fr: s.hours_fr, ar: s.hours_ar };
 }
 
 export const ICONS = {
@@ -32,45 +36,12 @@ export const ICONS = {
   clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
 };
 
-export const waLink = text => `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(text)}`;
-const social = (key, label) => CONTACT[key]
-  ? `<a class="f-soc ${key}" href="${CONTACT[key]}" target="_blank" rel="noopener" aria-label="${label}">${ICONS[key]}</a>`
-  : `<a class="f-soc ${key} pending" href="#" onclick="return false" aria-label="${label}" title="Link coming soon">${ICONS[key]}</a>`;
+// Delivery anywhere in Lebanon is a flat $5 (2 to 5 days); pickup at the shop is free.
+export const DELIVERY_FEE = 5;
+export const deliveryFee = form => (form.ship === 'pickup' ? 0 : DELIVERY_FEE);
 
-export function footerHTML(tt, lang) {
-  const f = tt.foot;
-  return `
-  <div class="f-top">
-    <div class="f-brand">
-      <a class="f-logo" href="/?lang=${lang}" aria-label="DAR Building Materials Shop">
-        <svg viewBox="0 0 34 56" aria-hidden="true"><circle cx="8" cy="10" r="6" fill="none" stroke="#ff5a1f" stroke-width="3"/><rect x="22" y="0" width="4.5" height="56" fill="#ff5a1f"/></svg>
-        <span><b>DAR</b><small>Building Materials <em>Shop</em></small></span>
-      </a>
-      <p class="f-tag">${f.tagline}</p>
-      <p class="f-partners"><span>${f.partners}</span><i class="t">TOTAL</i><i class="j">Jadever</i></p>
-      <div class="f-socials">${social('instagram', 'Instagram')}${social('facebook', 'Facebook')}${social('tiktok', 'TikTok')}</div>
-    </div>
-    <nav class="f-col"><h4>${f.shop}</h4>
-      <a href="/shop.html?brand=total&lang=${lang}">${f.shopTotal}</a>
-      <a href="/shop.html?brand=jadever&lang=${lang}">${f.shopJadever}</a>
-      <a href="/shop.html?brand=all&cat=power&lang=${lang}">${tt.cats.power}</a>
-      <a href="/shop.html?brand=all&cat=hand&lang=${lang}">${tt.cats.hand}</a>
-      <a href="/shop.html?brand=all&cat=garden&lang=${lang}">${tt.cats.garden}</a>
-    </nav>
-    ${companyLinksHTML(lang)}
-    <div class="f-col"><h4>${f.visit}</h4>
-      <p class="f-row">${ICONS.pin}<span>${f.address}</span></p>
-      <p class="f-row">${ICONS.clock}<span>${CONTACT.hours?.[lang] || f.hours}</span></p>
-      <a class="f-row f-wa" href="${waLink(tt.waAsk)}" target="_blank" rel="noopener">${ICONS.whatsapp}<span>${f.chat}</span></a>
-    </div>
-    <div class="f-col"><h4>${f.pay}</h4>
-      <p class="f-row">${ICONS.whatsapp}<span>${f.payWa}</span></p>
-      <p class="f-row">${ICONS.card}<span>${f.payWhish}</span></p>
-      <p class="f-row">${ICONS.pin}<span>${f.payStore}</span></p>
-    </div>
-  </div>
-  <div class="f-bottom"><p>© ${new Date().getFullYear()} DAR Building Materials Shop · ${f.rights}</p><p class="s-proto">${tt.proto}</p></div>`;
-}
+export const waLink = text => `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(text)}`;
+
 
 // ---------- checkout (inside the order drawer) ----------
 export function makeRef() {
@@ -99,9 +70,11 @@ export function detailsHTML(tt, form, total, money) {
       <label class="co-opt pay whish"><input type="radio" name="pay" value="whish" ${form.pay === 'whish' ? 'checked' : ''} /><span>${ICONS.card}<b>${c.payWhish}</b><small>${c.payWhishHint}</small></span></label>
     </div>
     <label>${c.notes}<textarea name="notes" rows="2">${form.notes || ''}</textarea></label>
-    <div class="co-sum"><span>${tt.total}</span><b>$${money(total)}</b></div>
+    <div class="co-sum sub"><span>${c.subtotal}</span><b>$${money(total)}</b></div>
+    <div class="co-sum sub"><span>${c.deliveryFee}</span><b>$${money(deliveryFee(form))}</b></div>
+    <div class="co-sum"><span>${c.orderTotal}</span><b>$${money(total + deliveryFee(form))}</b></div>
     ${form.errors?.server ? `<p class="co-err co-err-box">${form.errors.server}</p>` : ''}
-    <button class="co-submit ${form.pay === 'whish' ? 'whish' : 'wa'}" type="submit">${form.pay === 'whish' ? c.submitWhish.replace('{t}', '$' + money(total)) : c.submitWa}</button>
+    <button class="co-submit ${form.pay === 'whish' ? 'whish' : 'wa'}" type="submit">${form.pay === 'whish' ? c.submitWhish.replace('{t}', '$' + money(total + deliveryFee(form))) : c.submitWa}</button>
     <p class="s-note">${tt.note}</p>
   </form>`;
 }
@@ -133,7 +106,9 @@ export function orderMessage(tt, items, total, form, ref, money) {
   return [
     `${tt.waIntro} (${ref})`,
     ...items.map(({ p, n }) => `• ${n} × ${p.name}${p.code ? ` (${p.code})` : ''} – $${money(p.refPrice * n)}`),
-    `${tt.total}: $${money(total)}`,
+    `${c.subtotal}: $${money(total)}`,
+    form.ship === 'pickup' ? '' : `${c.deliveryFee}: $${money(deliveryFee(form))}`,
+    `${c.orderTotal}: $${money(total + deliveryFee(form))}`,
     '',
     `${c.name}: ${form.name}`,
     `${c.phone}: ${form.phone}`,

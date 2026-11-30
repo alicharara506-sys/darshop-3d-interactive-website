@@ -1,0 +1,107 @@
+/* Site motion (2026-11-21): the animations the user picked, rebuilt natively for this site.
+   Dot Grid · Resizable navbar · Pill nav · Navbar menu · Bubble menu · Flowing menu ·
+   Lamp effect · Logo loop · Hero highlight. Footer pieces live in site-footer.css. */
+
+/* ---------- Dot Grid: the canvas replaces the old still dots wherever it is mounted ---------- */
+.dg-on { background-image: none !important; }
+.dg-on::after { display: none !important; }
+.dg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+
+/* ---------- Resizable navbar: once you scroll, the bar shrinks into a floating pill ---------- */
+@media (min-width: 1181px) {
+  .h.float .h-wrap { max-width: 1080px; }
+  .h.float .h-bar { border-radius: 999px; padding-inline: 22px 12px; }
+}
+@media (max-width: 1180px) {
+  .h.float .h-bar { border-radius: 999px; }
+}
+
+/* ---------- Pill nav: an orange pill rests on the page you are on and slides to the link you point at ---------- */
+.h-pill { background: rgba(217,79,30,.12); box-shadow: inset 0 0 0 1px rgba(217,79,30,.18); }
+.h-links .h-link.on { color: #b8401a; }
+
+/* ---------- Navbar menu: the Shop dropdown opens with a spring and its links rise in one by one ---------- */
+.h-panel { transform-origin: 50% 0; }
+.h-pane.on .h-cat, .h-pane.on .h-tb { animation: h-item-in .45s var(--h-ease) both; animation-delay: calc(40ms + var(--k, 0) * 24ms); }
+.h-pane.on .h-prev { animation: h-item-in .5s var(--h-ease) .12s both; }
+@keyframes h-item-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* ---------- Phone menu: Bubble menu (pages) + Flowing menu (categories) ---------- */
+.h-sheet { width: min(480px, 100%); background: #f5f6f7; }
+.h-sh-head { background: #fff; }
+.h-sh-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 18px 16px 8px; }
+.h-bubbles { display: flex; flex-wrap: wrap; gap: 10px; }
+.h-bub { --r: 0deg; display: inline-flex; align-items: center; height: 52px; padding: 0 22px; border-radius: 999px; background: #fff; color: #15171a; font: 800 19px/1 Montserrat, Cairo, sans-serif; text-decoration: none; box-shadow: inset 0 0 0 1px rgba(21,23,26,.06), 0 10px 24px -16px rgba(21,23,26,.45); transform: rotate(var(--r)); transition: transform .35s cubic-bezier(.3,1.5,.5,1), background-color .2s, color .2s; }
+.h-bub:focus-visible { transform: rotate(0deg) scale(1.04); background: #15171a; color: #fff; }
+@media (hover: hover) { .h-bub:hover { transform: rotate(0deg) scale(1.04); background: #15171a; color: #fff; } }
+.h-bub:active { transform: rotate(0deg) scale(.96); }
+.h-bub.on { background: #d94f1e; color: #fff; }
+.h-sheet[open] .h-bub { animation: h-bub-in .6s cubic-bezier(.3,1.5,.5,1) both; animation-delay: calc(80ms + var(--k, 0) * 55ms); }
+@keyframes h-bub-in { from { opacity: 0; transform: scale(.3) rotate(calc(var(--r) * 3)); } }
+
+.h-flow-h { margin: 24px 4px 8px; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #8b8e93; }
+html[dir="rtl"] .h-flow-h { letter-spacing: 0; text-transform: none; font-size: 13px; }
+.h-flow { border-radius: 20px; overflow: hidden; background: #fff; box-shadow: inset 0 0 0 1px rgba(21,23,26,.06); }
+.h-flow-row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 66px; padding: 0 20px; overflow: hidden; color: #15171a; text-decoration: none; border-top: 1px solid rgba(21,23,26,.07); -webkit-tap-highlight-color: transparent; }
+.h-flow-row:first-child { border-top: 0; }
+.h-flow-label { font: 800 23px/1 Montserrat, Cairo, sans-serif; letter-spacing: -.02em; }
+html[dir="rtl"] .h-flow-label { letter-spacing: 0; }
+.h-flow-row small { font-size: 12px; font-weight: 600; color: #8b8e93; }
+/* the orange strip that sweeps in over a row, with the category and Mr. DAR running across it */
+.h-flow-mq { position: absolute; inset: 0; display: flex; align-items: center; overflow: hidden; background: #d94f1e; color: #fff; transform: translateY(101%); transition: transform .45s var(--h-ease); pointer-events: none; }
+.h-flow-row:focus-visible .h-flow-mq, .h-flow-row:active .h-flow-mq, .h-flow-row.tap .h-flow-mq { transform: none; }
+@media (hover: hover) { .h-flow-row:hover .h-flow-mq { transform: none; } }
+.h-flow-track { display: flex; align-items: center; gap: 18px; width: max-content; padding-inline-start: 18px; animation: h-flow-run 9s linear infinite; animation-play-state: paused; }
+.h-sheet[open] .h-flow-track { animation-play-state: running; }
+html[dir="rtl"] .h-flow-track { animation-direction: reverse; }
+.h-flow-track b { font: 800 21px/1 Montserrat, Cairo, sans-serif; white-space: nowrap; }
+/* Mr. DAR as a WhatsApp-style sticker: the whole cut-out figure, a white outline, a soft shadow and a little tilt */
+.h-flow-track img { height: 62px; width: auto; aspect-ratio: 2 / 3; object-fit: contain; flex: none; transform: rotate(-7deg);
+  filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 3px 4px rgba(0, 0, 0, .3)); }
+.h-flow-track img:nth-of-type(even) { transform: rotate(6deg); }
+@keyframes h-flow-run { to { transform: translateX(-50%); } }
+/* when the menu opens, the strip sweeps once across each row in turn, so phones see it too */
+.h-sheet[open] .h-flow-mq { animation: h-flow-wave 1.25s var(--h-ease) backwards; animation-delay: calc(.45s + var(--k, 0) * .16s); }
+@keyframes h-flow-wave { 0% { transform: translateY(101%); } 35%, 62% { transform: none; } 100% { transform: translateY(-101%); } }
+
+/* Tools' own sub-categories and partner brands fold out under the rows */
+.h-sh-tools { margin-top: 12px; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 1px rgba(21,23,26,.06); }
+.h-sh-tools summary { display: flex; align-items: center; justify-content: space-between; min-height: 50px; padding: 0 18px; font-size: 15px; font-weight: 700; cursor: pointer; list-style: none; }
+.h-sh-tools summary::-webkit-details-marker { display: none; }
+.h-sh-tools[open] .h-chev { transform: rotate(180deg); }
+.h-sh-tools .h-cat-sub { padding-inline-start: 12px; }
+
+/* ---------- Shop: Lamp effect over the title ---------- */
+.sh-lamp { position: relative; display: block; width: min(100%, 560px); height: 18px; margin: -4px auto -8px; pointer-events: none; }
+.sh-lamp::before { content: ""; position: absolute; left: 10%; right: 10%; top: 0; height: 90px; background: radial-gradient(50% 100% at 50% 0%, rgba(217,79,30,.30), transparent 72%); opacity: 0; animation: sh-lamp-glow 1.1s .15s ease-out forwards; }
+.sh-lamp i { position: absolute; top: 0; left: 50%; height: 2px; width: 30%; translate: -50% 0; border-radius: 2px; background: linear-gradient(90deg, transparent, #d94f1e 20%, #ec9466 50%, #d94f1e 80%, transparent); box-shadow: 0 0 16px 3px rgba(217,79,30,.45); animation: sh-lamp-line 1.1s .15s cubic-bezier(.2,.8,.2,1) forwards; }
+@keyframes sh-lamp-line { to { width: 86%; } }
+@keyframes sh-lamp-glow { to { opacity: 1; } }
+
+/* ---------- Shop (Tools only): Logo loop of the partner brands ---------- */
+.sh-loop { width: min(100%, 560px); margin-top: 18px; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); animation: ct-rise .8s .45s both; }
+.sh-loop-track { display: flex; align-items: center; gap: 30px; width: max-content; animation: sh-loop 18s linear infinite; }
+.sh-loop:hover .sh-loop-track { animation-play-state: paused; }
+html[dir="rtl"] .sh-loop-track { animation-direction: reverse; }
+.sh-loop-track button { padding: 4px 0; border: 0; background: none; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; text-decoration: none; white-space: nowrap; }
+.sh-loop-track b { font: italic 800 22px/1 Montserrat, Arial, sans-serif; }
+.sh-loop-track b.total { color: #0b7480; } .sh-loop-track b.jadever { color: #1f7a37; }
+.sh-loop-track small { font: 700 11px Montserrat, Cairo, sans-serif; color: #8b8e93; letter-spacing: .06em; text-transform: uppercase; }
+html[dir="rtl"] .sh-loop-track small { letter-spacing: 0; text-transform: none; font-size: 12px; }
+.sh-loop-track i { width: 5px; height: 5px; border-radius: 50%; background: #d94f1e; flex: none; }
+@keyframes sh-loop { to { transform: translateX(-50%); } }
+
+/* ---------- Info pages: Hero highlight, an orange marker draws under the key word ---------- */
+.hero-hl { position: relative; color: inherit; background-image: linear-gradient(rgba(217,79,30,.30), rgba(217,79,30,.30)); background-repeat: no-repeat; background-position: 0 86%; background-size: 0% 36%; animation: hero-hl 1s cubic-bezier(.2,.8,.2,1) .75s forwards; padding-inline: .04em; }
+html[dir="rtl"] .hero-hl { background-position: 100% 86%; }
+@keyframes hero-hl { to { background-size: 100% 36%; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .h-pane.on .h-cat, .h-pane.on .h-tb, .h-pane.on .h-prev, .h-sheet[open] .h-bub, .h-sheet[open] .h-flow-mq, .h-flow-track, .sh-loop, .sh-loop-track { animation: none !important; }
+  .sh-lamp::before { animation: none; opacity: 1; } .sh-lamp i { animation: none; width: 86%; }
+  .hero-hl { animation: none; background-size: 100% 36%; }
+}
+
+/* Marquees keep a left-to-right track in Arabic too (the words inside stay Arabic); they just run the other way. */
+.h-flow-mq, .sh-loop, .sf-svc { direction: ltr; }
+html[dir="rtl"] .sf-svc-item { direction: rtl; }
