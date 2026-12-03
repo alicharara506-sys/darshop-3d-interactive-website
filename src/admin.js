@@ -4,15 +4,13 @@
 // category, price, stock), Categories (departments, each with its own sub-categories) & brands,
 // Messages, Settings. Restructured 2026-11-27.
 // Needs 20261126000007_admin_v2.sql and 20261127000008_admin_structure.sql.
-// Login is Supabase Auth (email + password). Only accounts listed in public.staff see or change
-// anything: the database's row level security enforces it, not this file.
-// Needs supabase/migrations/20261126000007_admin_v2.sql for the 3-language fields; without it the
-// panel still works and shows a banner asking to run it. The old panel is in media-src/admin-v1/.
-import { createClient } from '@supabase/supabase-js';
+// Data lives either on the Olon Cloudflare back office (NEXT_PUBLIC_API_URL, see cloudflare/) or on
+// Supabase; admin-backend.js hides the difference (2026-12-03). Either way only signed-in staff see or
+// change anything, and the server enforces it, not this file.
+// On Supabase it needs supabase/migrations/20261126000007_admin_v2.sql for the 3-language fields;
+// without it the panel still works and shows a banner asking to run it. The old panel is in media-src/admin-v1/.
+import { backend as db } from './admin-backend.js';
 import './admin.css';
-
-const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL, SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-const db = SB_URL && SB_KEY ? createClient(SB_URL, SB_KEY, { auth: { persistSession: true, storageKey: 'dar-staff' } }) : null;
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const money = n => '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -89,23 +87,21 @@ function loginView(msg = '') {
         <div class="a-brand">${logo()}<span>Admin</span></div>
         <h1>Sign in</h1>
         <p class="a-sub">Orders, products, prices and website settings for DAR Building Materials.</p>
-        ${db ? '' : '<p class="a-err">Supabase is not configured (.env.local missing).</p>'}
+        ${db ? '' : '<p class="a-err">The shop database is not configured (.env.local missing).</p>'}
         <label>Email<input name="email" type="email" autocomplete="username" required /></label>
         <label>Password<input name="password" type="password" autocomplete="current-password" required /></label>
         ${msg ? `<p class="a-err">${esc(msg)}</p>` : ''}
         <button class="a-btn big" type="submit">Sign in</button>
-        <p class="a-note">DAR staff only. Accounts are created in Supabase (Authentication → Users).</p>
+        <p class="a-note">${esc(db?.note || 'DAR staff only.')}</p>
       </form>
     </div>`;
 }
 
 async function start() {
   if (!db) return loginView();
-  const { data: { session } } = await db.auth.getSession();
-  if (!session) return loginView();
-  const { data: staff } = await db.from('staff').select('name, role').eq('user_id', session.user.id).maybeSingle();
-  if (!staff) { await db.auth.signOut(); return loginView('This account does not have admin access.'); }
-  S.staff = { ...staff, email: session.user.email };
+  const { data: staff, error } = await db.auth.session();
+  if (!staff) return loginView(error ? error.message : '');
+  S.staff = staff;
   shell();
   $('#main').innerHTML = '<p class="a-loading">Loading…</p>';
   await Promise.all([loadOrders(), loadMessages(), loadProducts(), loadCats(), loadSettings()]);
@@ -115,38 +111,38 @@ async function start() {
 
 // ---------- data ----------
 async function loadOrders() {
-  const { data, error } = await db.from('orders').select('*, order_items(*)').order('created_at', { ascending: false }).limit(500);
+  const { data, error } = await db.orders.list();
   if (error) return toast('Could not load orders: ' + error.message, 'bad');
   S.orders = data;
 }
 async function loadMessages() {
-  const { data, error } = await db.from('contact_messages').select('*').order('created_at', { ascending: false }).limit(300);
+  const { data, error } = await db.messages.list();
   if (error) return toast('Could not load messages: ' + error.message, 'bad');
   S.messages = data;
 }
 async function loadProducts() {
-  const { data, error } = await db.from('products').select('*').order('popularity').order('name');
+  const { data, error } = await db.products.list();
   if (error) return toast('Could not load products: ' + error.message, 'bad');
   S.products = data;
   if (data.length && !('name_fr' in data[0])) S.v2 = false;
 }
 async function loadCats() {
-  const [c, b] = await Promise.all([db.from('categories').select('*').order('sort'), db.from('brands').select('*').order('sort')]);
+  const [c, b] = await Promise.all([db.categories.list(), db.brands.list()]);
   if (c.error || b.error) return toast('Could not load categories: ' + (c.error || b.error).message, 'bad');
   S.categories = c.data; S.brands = b.data;
   if (S.categories.length && !('parent' in S.categories[0])) S.v2 = false;
 }
 async function loadSettings() {
-  const { data, error } = await db.from('site_settings').select('key, value');
+  const { data, error } = await db.settings.list();
   if (error) return toast('Could not load settings: ' + error.message, 'bad');
   S.settings = Object.fromEntries(data.map(r => [r.key, r.value]));
 }
-// New orders and messages arrive live (Supabase Realtime, staff only).
+// New orders and messages arrive live (Supabase Realtime, or a check every 15 seconds on Cloudflare).
 function live() {
-  db.channel('staff-live')
-    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'orders' }, async () => { await loadOrders(); beep(); toast('New order received', 'good'); render(); })
-    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'contact_messages' }, async () => { await loadMessages(); beep(); toast('New message received', 'good'); render(); })
-    .subscribe();
+  db.live(
+    async () => { await loadOrders(); beep(); toast('New order received', 'good'); render(); },
+    async () => { await loadMessages(); beep(); toast('New message received', 'good'); render(); },
+  );
 }
 
 // ---------- layout ----------
@@ -283,7 +279,7 @@ function orderPanel(o) {
 async function saveOrder(form) {
   const f = new FormData(form), fee = f.get('delivery_fee_usd');
   const patch = { status: f.get('status'), payment_status: f.get('payment_status'), delivery_fee_usd: fee === '' ? null : Number(fee) };
-  const { error } = await db.from('orders').update(patch).eq('id', form.dataset.id);
+  const { error } = await db.orders.update(form.dataset.id, patch);
   if (error) return toast('Not saved: ' + error.message, 'bad');
   await loadOrders(); render(); toast('Order updated', 'good');
 }
@@ -377,15 +373,14 @@ async function saveProductFull(form) {
   btn.disabled = true; btn.textContent = 'Saving…';
   if (file && file.size) {
     if (file.size > 3 * 1024 * 1024) return stop('The photo is larger than 3 MB.');
-    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z]/g, '');
-    const path = `${id}-${Date.now()}.${ext}`;
-    const up = await db.storage.from('products').upload(path, file, { contentType: file.type, upsert: false });
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) return stop('Use a JPG, PNG or WebP photo.');
+    const up = await db.photos.upload(id, file);
     if (up.error) return stop('Photo not uploaded: ' + up.error.message);
-    row.image_url = db.storage.from('products').getPublicUrl(path).data.publicUrl;
+    row.image_url = up.data.url;
   }
   let res;
-  if (isNew) { row.id = id; row.popularity = 0; res = await db.from('products').insert(row); }
-  else res = await db.from('products').update(row).eq('id', id);
+  if (isNew) { row.id = id; row.popularity = 0; res = await db.products.insert(row); }
+  else res = await db.products.update(id, row);
   if (res.error) return stop('Not saved: ' + (res.error.code === '23505' ? 'a product with this name and code already exists.' : res.error.message));
   await loadProducts(); S.edit = null; render(); toast(isNew ? 'Product added. It shows on the website within a minute.' : 'Saved. The website updates within a minute.', 'good');
 }
@@ -446,14 +441,14 @@ async function saveCat(form) {
   if (!sel.disabled) row.parent = sel.value || null;
   let newId = '';
   if (!id) { newId = slug(row.name_en); if (S.categories.some(c => c.id === newId)) newId = `${slug(row.parent || 'cat')}-${newId}`; }
-  const res = id ? await db.from('categories').update(row).eq('id', id) : await db.from('categories').insert({ id: newId, ...row });
-  if (res.error) return toast('Not saved: ' + (res.error.code === '23505' ? 'this category already exists.' : res.error.message.includes('PARENT_MUST') ? 'a sub-category can only go inside a department.' : res.error.message), 'bad');
+  const res = id ? await db.categories.update(id, row) : await db.categories.insert({ id: newId, ...row });
+  if (res.error) return toast('Not saved: ' + (res.error.code === '23505' ? 'this category already exists.' : `${res.error.code} ${res.error.message}`.includes('PARENT_MUST') ? 'a sub-category can only go inside a department.' : res.error.message), 'bad');
   await loadCats(); S.catEdit = null; render(); toast(id ? 'Category saved. The website menu updates on the next page load.' : 'Category added. It shows on the website menu on the next page load.', 'good');
 }
 async function deleteCat(id) {
   const c = S.categories.find(x => x.id === id);
   if (!c || !confirm(`Delete the category “${c.name_en}”? This cannot be undone.`)) return;
-  const { error } = await db.from('categories').delete().eq('id', id);
+  const { error } = await db.categories.remove(id);
   if (error) return toast('Not deleted: ' + (error.code === '23503' ? 'products still use it.' : error.message), 'bad');
   await loadCats(); S.catEdit = null; render(); toast('Category deleted');
 }
@@ -507,12 +502,12 @@ async function saveNewOrder(form) {
   if (N.ship !== 'pickup' && (N.address || '').trim().length < 5) return toast('Enter the delivery address.', 'bad');
   if (!N.lines.length) return toast('Add at least one product.', 'bad');
   btn.disabled = true; btn.textContent = 'Saving…';
-  const { data, error } = await db.rpc('staff_create_order', { p: {
+  const { data, error } = await db.orders.create({
     name: N.name.trim(), phone: N.phone.trim(), fulfilment: N.ship, address: N.ship === 'pickup' ? null : N.address.trim(),
     payment: N.payment, payment_status: N.payment_status, status: N.status, notes: N.notes, source: N.source, lang: 'en',
     delivery_fee: N.ship === 'pickup' ? 0 : Number(N.fee ?? DELIVERY_FEE),
     items: N.lines.map(l => ({ id: l.id, qty: Number(l.qty) || 1, price: Number(l.price) })),
-  } });
+  });
   if (error) { btn.disabled = false; btn.textContent = 'Save order'; return toast('Not saved: ' + (error.message.includes('staff_create_order') || error.code === 'PGRST202' ? 'run the database update 20261127000008_admin_structure.sql first.' : error.message), 'bad'); }
   S.newOrder = null; await loadOrders(); S.tab = 'orders'; S.open = data.id; render(); toast(`Order ${data.ref} saved`, 'good');
 }
@@ -547,7 +542,7 @@ async function saveSettings(form) {
   for (const r of rows.filter(r => ['instagram', 'facebook', 'tiktok', 'maps_url'].includes(r.key))) {
     if (r.value && !/^https:\/\//.test(r.value)) return toast(`The ${r.key.replace('_url', '')} link must start with https://`, 'bad');
   }
-  const { error } = await db.from('site_settings').upsert(rows);
+  const { error } = await db.settings.save(rows);
   if (error) return toast('Not saved: ' + error.message, 'bad');
   await loadSettings(); render(); toast('Settings saved. The website uses them on the next page load.', 'good');
 }
@@ -584,14 +579,14 @@ document.addEventListener('click', async (e) => {
   if (d.act === 'new-brand') { const f = $('#brandForm'); f.hidden = !f.hidden; if (!f.hidden) f.querySelector('input').focus(); return; }
   if (d.act === 'logout') { await db.auth.signOut(); location.reload(); return; }
   if (d.act === 'handled') {
-    const { error } = await db.from('contact_messages').update({ handled: d.val === 'true' }).eq('id', d.id);
+    const { error } = await db.messages.setHandled(d.id, d.val === 'true');
     if (error) return toast('Not saved: ' + error.message, 'bad');
     await loadMessages(); render(); return;
   }
   if (d.act === 'delete') {
     const o = S.orders.find(x => x.id === d.id);
     if (!confirm(`Delete order ${o?.ref}? This cannot be undone.`)) return;
-    const { error } = await db.from('orders').delete().eq('id', d.id);
+    const { error } = await db.orders.remove(d.id);
     if (error) return toast('Not deleted: ' + error.message, 'bad');
     closeAll(); await loadOrders(); render(); toast('Order deleted');
   }
@@ -601,7 +596,7 @@ document.addEventListener('change', async (e) => {
   if (t.id === 'pbrand') { S.pbrand = t.value; return render(); }
   if (t.id === 'pmiss') { S.pmiss = t.value; return render(); }
   if (t.dataset.act === 'brand-active') {
-    const { error } = await db.from('brands').update({ active: t.checked }).eq('id', t.dataset.id);
+    const { error } = await db.brands.update(t.dataset.id, { active: t.checked });
     if (error) { t.checked = !t.checked; return toast('Not saved: ' + error.message, 'bad'); }
     await loadCats(); toast(t.checked ? 'Brand shown on the site' : 'Brand hidden', 'good');
   }
@@ -619,8 +614,8 @@ document.addEventListener('submit', async (e) => {
   const f = e.target;
   if (f.id === 'login') {
     const d = new FormData(f), btn = f.querySelector('button'); btn.disabled = true; btn.textContent = 'Signing in…';
-    const { error } = await db.auth.signInWithPassword({ email: d.get('email'), password: d.get('password') });
-    if (error) return loginView(error.message === 'Invalid login credentials' ? 'Wrong email or password.' : error.message);
+    const { error } = await db.auth.signIn(String(d.get('email')), String(d.get('password')));
+    if (error) return loginView(error.message);
     return start();
   }
   if (f.id === 'orderForm') return saveOrder(f);
@@ -631,7 +626,7 @@ document.addEventListener('submit', async (e) => {
   if (f.id === 'brandForm') {
     const d = new FormData(f), name = String(d.get('name')).trim();
     if (name.length < 2) return toast('Enter the brand name.', 'bad');
-    const { error } = await db.from('brands').insert({ id: slug(name), name, color: d.get('color'), sort: S.brands.length + 1, active: true });
+    const { error } = await db.brands.insert({ id: slug(name), name, color: d.get('color'), sort: S.brands.length + 1, active: true });
     if (error) return toast('Not saved: ' + (error.code === '23505' ? 'this brand already exists.' : error.message), 'bad');
     await loadCats(); render(); toast('Brand added', 'good');
   }

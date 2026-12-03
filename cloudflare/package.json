@@ -1,0 +1,23 @@
+{
+  "name": "dar-shop-api",
+  "private": true,
+  "type": "module",
+  "description": "DAR shop back office on Cloudflare: API Worker + D1 database + R2 photos",
+  "scripts": {
+    "dev": "wrangler dev --port 8787 --ip 0.0.0.0",
+    "db:setup": "wrangler d1 migrations apply dar-shop --local",
+    "export": "node tools/export-from-supabase.mjs",
+    "db:load": "wrangler d1 execute dar-shop --local --file seed/from-supabase.sql && wrangler d1 execute dar-shop --local --file db/dar-structure.sql",
+    "add-staff": "node tools/add-staff.mjs",
+    "site": "node tools/site-dev.mjs",
+    "test:api": "node test/api.test.mjs",
+    "test": "node --test test/lib.test.js"
+  },
+  "devDependencies": {
+    "wrangler": "^4.170.0"
+  },
+  "allowScripts": {
+    "workerd@1.20261129.1": true,
+    "esbuild@0.28.2": true
+  }
+}
