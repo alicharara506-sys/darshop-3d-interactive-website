@@ -11,7 +11,8 @@ import '@/shop.css'
 // <footer className="s-foot" id="foot" /> at its end.
 // A product added to the order on these pages fires 'dar-cart', and the header count follows.
 // Contact details from the admin panel arrive later; 'dar-settings' tells the page.
-export function SiteChrome({ lang, current }: { lang: 'en' | 'fr' | 'ar'; current: string }) {
+// waText: the WhatsApp message for this page (e.g. a product page names the product); else a general question.
+export function SiteChrome({ lang, current, waText }: { lang: 'en' | 'fr' | 'ar'; current: string; waText?: string }) {
   const head = useRef<HTMLElement>(null)
   useEffect(() => {
     let gone = false
@@ -29,7 +30,7 @@ export function SiteChrome({ lang, current }: { lang: 'en' | 'fr' | 'ar'; curren
       addEventListener('dar-cart', onCart)
       // Mr. DAR's floating WhatsApp button, as on the shop (the Contact page has him large instead).
       const SHOP_I18N = { en: 'Chat with us on WhatsApp', fr: 'Discutez avec nous sur WhatsApp', ar: 'راسلنا عالواتساب' }
-      const ASK = { en: 'Hello DAR Building Materials,', fr: 'Bonjour DAR Building Materials,', ar: 'مرحبا DAR Building Materials،' }
+      const ASK = { en: 'Hello DAR Building Materials, I have a question.', fr: 'Bonjour DAR Building Materials, j’ai une question.', ar: 'مرحبا DAR Building Materials، عندي سؤال.' }
       let fab: HTMLAnchorElement | null = null
       if (current !== 'contact') {
         fab = document.getElementById('waFab') as HTMLAnchorElement | null
@@ -41,12 +42,12 @@ export function SiteChrome({ lang, current }: { lang: 'en' | 'fr' | 'ar'; curren
         }
         fab.setAttribute('aria-label', SHOP_I18N[lang]); fab.title = SHOP_I18N[lang]
       }
-      const paint = () => { if (foot) footer.mountFooter(foot, lang); if (fab) fab.href = co.waLink(ASK[lang]) }
+      const paint = () => { if (foot) footer.mountFooter(foot, lang); if (fab) fab.href = co.waLink(waText || ASK[lang]) }
       paint()
       if (api.LIVE) api.loadSettings().then((s: unknown) => { co.applySettings(s); paint(); dispatchEvent(new Event('dar-settings')) }).catch(() => {})
     })
     return () => { gone = true; if (onCart) removeEventListener('dar-cart', onCart) }
-  }, [lang, current])
+  }, [lang, current, waText])
 
   return <header className="h" id="head" ref={head} />
 }

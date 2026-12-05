@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { SiteChrome } from '@/components/pages/SiteChrome'
 import { Reveal } from '@/components/pages/Reveal'
 import { ABOUT } from '@/about-copy'
+import { BRAND_LIST } from '@/brands.js'
 import { alternatesFor, urlFor, pickLang, jsonLd, storeSchema, SITE_URL, INDEXABLE } from '@/seo'
 
 import '@/about.css'
@@ -91,7 +92,17 @@ export default async function AboutPage({ searchParams }: Props) {
           <div className="ab2-logos" dir="ltr">
             <a className="ab2-logo total" href={shop({ cat: 'tools', brand: 'total' })}><b>TOTAL</b><small>{a.partnerTag}</small></a>
             <a className="ab2-logo jadever" href={shop({ cat: 'tools', brand: 'jadever' })}><b>Jadever</b><small>{a.partnerTag}</small></a>
-            <span className="ab2-logo more"><b>+</b><small>{a.moreBrands}</small></span>
+          </div>
+          {/* every brand DAR sells (src/brands.js); a brand without an official logo yet shows its name */}
+          <div className="ab2-wall">
+            <h3>{a.moreBrands}</h3>
+            <ul dir="ltr">
+              {BRAND_LIST.filter(b => !b.partner).map(b => (
+                <li key={b.id} className={b.logo ? '' : 'name'}>
+                  {b.logo ? <img src={b.logo} alt={b.name} loading="lazy" /> : <b>{b.name}</b>}
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 

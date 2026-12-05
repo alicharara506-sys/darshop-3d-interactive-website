@@ -12,7 +12,7 @@ export const SHOP = {
     askWa: 'Ask on WhatsApp', qty: 'Quantity', close: 'Close',
     order: 'Your order', orderEmpty: 'Your order list is empty.', cartEmptyTitle: 'Nothing here yet. Let’s find the right tool!', cartFullLine: 'Great choice! Ready when you are.', total: 'Estimated total', send: 'Send order on WhatsApp',
     remove: 'Remove', note: 'Prices in US dollars. We confirm stock and final price on WhatsApp.',
-    waIntro: 'Hello DAR Building Materials Shop, I would like to order:', waAsk: 'Hello, is this available?',
+    waIntro: 'Hello DAR Building Materials Shop, I would like to order:', waAsk: 'Hello, is this available?', waHello: 'Hello DAR Building Materials, I have a question.',
     back: '← Home', photoSoon: 'Photo coming soon',
     visit: 'Sfeir Raya Center, Beirut', follow: '@dar.shop.tools', proto: 'Prototype · prices are placeholders',
     cats: {
@@ -30,7 +30,7 @@ export const SHOP = {
     askWa: 'Demander sur WhatsApp', qty: 'Quantité', close: 'Fermer',
     order: 'Votre commande', orderEmpty: 'Votre liste de commande est vide.', cartEmptyTitle: 'Rien pour l’instant. Trouvons le bon outil !', cartFullLine: 'Excellent choix ! Quand vous voulez.', total: 'Total estimé', send: 'Envoyer la commande sur WhatsApp',
     remove: 'Retirer', note: 'Prix en dollars US. Nous confirmons le stock et le prix final sur WhatsApp.',
-    waIntro: 'Bonjour DAR Building Materials Shop, je souhaite commander :', waAsk: 'Bonjour, ce produit est-il disponible ?',
+    waIntro: 'Bonjour DAR Building Materials Shop, je souhaite commander :', waAsk: 'Bonjour, ce produit est-il disponible ?', waHello: 'Bonjour DAR Building Materials, j’ai une question.',
     back: '← Accueil', photoSoon: 'Photo bientôt',
     visit: 'Sfeir Raya Center, Beyrouth', follow: '@dar.shop.tools', proto: 'Prototype · prix indicatifs',
     cats: {
@@ -48,7 +48,7 @@ export const SHOP = {
     askWa: 'اسأل على واتساب', qty: 'الكمية', close: 'إغلاق',
     order: 'طلبك', orderEmpty: 'قائمة طلبك فارغة.', cartEmptyTitle: 'بعدها فاضية. يلّا نلاقي العدّة المناسبة!', cartFullLine: 'اختيار موفّق! جاهزين ساعة ما بدّك.', total: 'المجموع التقديري', send: 'أرسل الطلب عبر واتساب',
     remove: 'حذف', note: 'الأسعار بالدولار الأميركي. نؤكّد التوفّر والسعر النهائي عبر واتساب.',
-    waIntro: 'مرحباً DAR Building Materials Shop، أودّ أن أطلب:', waAsk: 'مرحباً، هل هذا المنتج متوفّر؟',
+    waIntro: 'مرحباً DAR Building Materials Shop، أودّ أن أطلب:', waAsk: 'مرحباً، هل هذا المنتج متوفّر؟', waHello: 'مرحبا DAR Building Materials، عندي سؤال.',
     back: 'الرئيسية →', photoSoon: 'الصورة قريباً',
     visit: 'سنتر صفير رايا، بيروت', follow: '@dar.shop.tools', proto: 'نموذج أولي · الأسعار تقديرية',
     cats: {

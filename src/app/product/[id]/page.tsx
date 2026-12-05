@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { SiteChrome } from '@/components/pages/SiteChrome'
+import { productQuestion } from '@/wa-messages.js'
 import { ProductBuy } from '@/components/pages/ProductBuy'
 import { PRODUCTS, BRAND_NAME, getProduct, getCategories, related, money, nameIn, ownDescription } from '@/products-data'
 import { UI, describe, productFaq, catName, POSE_FOR } from '@/product-copy'
@@ -52,7 +53,9 @@ export default async function ProductPage({ params, searchParams }: Props) {
   const desc = ownDescription(p, lang) ?? describe(p, lang), faq = productFaq(p, lang), more = related(p)
   const pose = POSE_FOR[group] ?? 'tools'
   const price = <><span className="pd-cur">$</span>{money(p.refPrice)}{p.refPriceMax ? <small> – ${money(p.refPriceMax)}</small> : null}</>
-  const buyCopy = { add: t.add, added: t.added, viewOrder: t.viewOrder, askWa: t.askWa, qty: t.qty, waAsk: t.waAsk, mrBtn: t.mrBtn }
+  const buyCopy = { add: t.add, added: t.added, viewOrder: t.viewOrder, askWa: t.askWa, qty: t.qty, mrBtn: t.mrBtn,
+    // Every WhatsApp button on this page sends the same message: the product and its model number.
+    waAsk: productQuestion(lang, `${b} ${p.name}`, p.code) }
 
   const url = urlFor(`/product/${p.id}`, lang)
   const schema = [
@@ -79,7 +82,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
 
   return (
     <>
-      <SiteChrome lang={lang} current="shop" />
+      <SiteChrome lang={lang} current="shop" waText={buyCopy.waAsk} />
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(schema)} />
       <main className={`pd ${p.brand}`}>
         <nav className="pd-crumbs" aria-label="Breadcrumb">

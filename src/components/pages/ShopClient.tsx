@@ -22,8 +22,18 @@ export function ShopClient() {
 
       <section className="sh-bar" id="catrow" aria-label="Categories">
         <div className="sh-bar-in">
-          <Mascot pose="point" size="sm" decorative />
+          {/* Mr. DAR on both ends of the bar, each pointing in at the categories (2026-12-05).
+              "point" points left and "point-right" points right; in Arabic the ends swap, so the
+              pictures swap too (shop.css .sh-mr). */}
+          <span className="sh-mr start" aria-hidden="true">
+            <Mascot pose="point-right" size="sm" flip={false} decorative className="mr-ltr" />
+            <Mascot pose="point" size="sm" flip={false} decorative className="mr-rtl" />
+          </span>
           <div id="catrowControls" />
+          <span className="sh-mr end" aria-hidden="true">
+            <Mascot pose="point" size="sm" flip={false} decorative className="mr-ltr" />
+            <Mascot pose="point-right" size="sm" flip={false} decorative className="mr-rtl" />
+          </span>
         </div>
       </section>
 

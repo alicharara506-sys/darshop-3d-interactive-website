@@ -5,6 +5,7 @@ import { mountHeader } from '@/site-nav.js'
 import { mountFooter } from '@/site-footer.js'
 import type { MascotLocale } from '@/components/mascot/mascot.config'
 import { MascotStory } from './MascotStory'
+import { BrandMarquee } from './BrandMarquee'
 
 // The home page shares the shop and info pages' look (tokens, buttons, kickers, backdrop).
 import '@/site-nav.css'
@@ -45,6 +46,7 @@ export function HomeClient({ initialLang, children }: { initialLang: MascotLocal
       <header ref={headerElement} className="h" />
       <main id="main">
         <MascotStory lang={lang} />
+        <BrandMarquee lang={lang} />
         {lang === initialLang && children}
       </main>
       <footer ref={footerElement} className="s-foot" />

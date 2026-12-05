@@ -10,16 +10,18 @@ import { mountHeader } from './site-nav.js';
 import { mountFooter } from './site-footer.js';
 import { announceCartAdd, showMascotSearch } from './components/mascot/feedback-events';
 import { applySettings, ICONS, detailsHTML, doneHTML, orderMessage, validate, makeRef, waLink, deliveryFee } from './checkout.js';
+import { BRANDS, brandName } from './brands.js';
+import { productQuestion } from './wa-messages.js';
 import './shop.css';
 
 const q = new URLSearchParams(location.search);
-const BRANDS = { total: { name: 'TOTAL' }, jadever: { name: 'Jadever' } };
+// All brands DAR sells, with their logos: src/brands.js (2026-12-05).
 // Categories: 5 main ones; Tools opens TOTAL's 11 categories as sub-categories (see categories.js).
 
 const products = catalog.map((p, i) => ({ ...p, rank: i, img: photos[p.id] || null }));
 const state = {
   lang: ['en', 'fr', 'ar'].includes(q.get('lang')) ? q.get('lang') : 'en',
-  brand: ['total', 'jadever'].includes(q.get('brand')) ? q.get('brand') : 'all',
+  brand: Object.hasOwn(BRANDS, q.get('brand') || '') ? q.get('brand') : 'all',
   cat: ALL_CATS.includes(q.get('cat')) ? q.get('cat') : 'all',
   search: q.get('q') || '', sort: 'popular',
 };
@@ -40,14 +42,14 @@ const money = n => n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 
 const priceHTML = p => `${p.refPriceMax ? `<small>${t().from}</small> ` : ''}<b>$${money(p.refPrice)}</b>`;
 const pic = (p, cls = '') => p.img
   ? `<img class="${cls}" src="${p.img}" alt="${esc(p.name)}" loading="lazy" />`
-  : `<div class="s-noimg ${p.brand} ${cls}"><span>${BRANDS[p.brand].name}</span><small>${esc(p.code || '')}</small><em>${t().photoSoon}</em></div>`;
+  : `<div class="s-noimg ${p.brand} ${cls}"><span>${brandName(p.brand)}</span><small>${esc(p.code || '')}</small><em>${t().photoSoon}</em></div>`;
 
 // Each product has its own page (2026-11-26).
 const productUrl = id => `/product/${encodeURIComponent(id)}?lang=${state.lang}`;
 
 function syncUrl() {
   const tt = t();
-  document.title = `${brandOn() === 'all' ? (state.cat === 'all' ? tt.title : tt.cats[state.cat]) : BRANDS[brandOn()].name} · DAR Building Materials Shop`;
+  document.title = `${brandOn() === 'all' ? (state.cat === 'all' ? tt.title : tt.cats[state.cat]) : brandName(brandOn())} · DAR Building Materials Shop`;
   const u = new URLSearchParams({ brand: brandOn(), lang: state.lang });
   if (state.cat !== 'all') u.set('cat', state.cat);
   if (state.search) u.set('q', state.search);
@@ -58,7 +60,7 @@ function visible() {
   const s = state.search.trim().toLowerCase();
   let list = products.filter(p => (brandOn() === 'all' || p.brand === brandOn())
     && inCat(p, state.cat)
-    && (!s || `${p.name} ${p.code} ${BRANDS[p.brand].name} ${t().cats[p.cat]}`.toLowerCase().includes(s)));
+    && (!s || `${p.name} ${p.code} ${brandName(p.brand)} ${t().cats[p.cat]}`.toLowerCase().includes(s)));
   // 'Most popular' keeps SAKR's popularity order but shows products with a photo first.
   const by = { popular: (a, b) => (!a.img - !b.img) || a.rank - b.rank, low: (a, b) => a.refPrice - b.refPrice, high: (a, b) => b.refPrice - a.refPrice, name: (a, b) => a.name.localeCompare(b.name) };
   return list.sort(by[state.sort]);
@@ -69,9 +71,10 @@ function brandItems() { return products.filter(p => brandOn() === 'all' || p.bra
 function renderHero() {
   const tt = t(), b = brandOn(), tools = inTools(), base = brandItems();
   // Inside Tools the hero shows the partner brands; elsewhere it is the DAR shop or the category.
-  const word = tools ? (b === 'all' ? 'TOTAL · Jadever' : BRANDS[b].name) : state.cat === 'all' ? 'DAR Shop' : tt.cats[state.cat];
+  const word = tools ? (b === 'all' ? 'TOTAL · Jadever' : brandName(b)) : state.cat === 'all' ? 'DAR Shop' : tt.cats[state.cat];
   const nCats = MAIN.length;
-  const tabs = ['all', 'total', 'jadever'];
+  // One tab per brand that has tools in the shop (TOTAL and Jadever today; more appear as their products are added).
+  const tabs = ['all', ...Object.keys(BRANDS).filter(k => products.some(p => p.brand === k && groupOf(p.cat) === 'tools'))];
   // plain: DAR Shop or a category name, written in charcoal (TOTAL and Jadever keep their colours in Tools)
   $('hero').className = `sh-hero ${b}${tools ? '' : ' plain'}`;
   $('heroText').innerHTML = `
@@ -82,9 +85,9 @@ function renderHero() {
     <p class="sh-stats"><b data-count="${base.length}">0</b> ${tt.statProducts} <i></i> <b data-count="${nCats}">0</b> ${tt.statCats}</p>
     ${tools ? `<div class="sh-tabs" role="tablist" style="--n:${tabs.indexOf(b)}">
       <span class="sh-tab-pill" aria-hidden="true"></span>
-      ${tabs.map(k => `<button role="tab" aria-selected="${b === k}" data-brand="${k}" class="${b === k ? 'on' : ''} ${k}">${k === 'all' ? tt.allBrands : BRANDS[k].name}</button>`).join('')}
+      ${tabs.map(k => `<button role="tab" aria-selected="${b === k}" data-brand="${k}" class="${b === k ? 'on' : ''} ${k}">${k === 'all' ? tt.allBrands : brandName(k)}</button>`).join('')}
     </div>
-    <div class="sh-loop" aria-label="${esc(tt.partner)}"><div class="sh-loop-track">${Array.from({ length: 8 }, (_, i) => { const k = i % 2 ? 'jadever' : 'total'; return `<button type="button" data-brand="${k}" ${i > 1 ? 'tabindex="-1" aria-hidden="true"' : ''}><b class="${k}" dir="ltr">${BRANDS[k].name}</b><small>${esc(tt.partner)}</small></button><i aria-hidden="true"></i>`; }).join('')}</div></div>` : ''}
+    <div class="sh-loop" aria-label="${esc(tt.partner)}"><div class="sh-loop-track">${Array.from({ length: 8 }, (_, i) => { const k = i % 2 ? 'jadever' : 'total'; return `<button type="button" data-brand="${k}" ${i > 1 ? 'tabindex="-1" aria-hidden="true"' : ''}><b class="${k}" dir="ltr">${brandName(k)}</b><small>${esc(tt.partner)}</small></button><i aria-hidden="true"></i>`; }).join('')}</div></div>` : ''}
     <label class="sh-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="shopSearch" type="search" autocomplete="off" placeholder="${esc(tt.search)}" aria-label="${esc(tt.search)}" value="${esc(state.search)}" /></label>`;
   countUp();
@@ -163,7 +166,7 @@ function renderGrid() {
     <li class="sh-card ${p.brand}" data-id="${p.id}" style="--k:${i % 4}">
       <a class="sh-pic" href="${productUrl(p.id)}" aria-label="${esc(p.name)}">${pic(p)}<span class="sh-glow"></span></a>
       <div class="sh-info">
-        <p class="s-meta"><span class="s-chip ${p.brand}">${BRANDS[p.brand].name}</span>${p.code ? `<span class="s-code">${esc(p.code)}</span>` : ''}</p>
+        <p class="s-meta"><span class="s-chip ${p.brand}">${brandName(p.brand)}</span>${p.code ? `<span class="s-code">${esc(p.code)}</span>` : ''}</p>
         <h2><a href="${productUrl(p.id)}">${esc(p.name)}</a></h2>
         <div class="sh-buy"><p class="s-price">${priceHTML(p)}</p>${cardActions(p)}</div>
       </div>
@@ -222,7 +225,7 @@ function renderCart() {
   else if (co.step === 'details') body = `<div class="s-dr-scroll">${detailsHTML(tt, co.form, total, money)}</div>`;
   else body = `<ul class="s-lines">${items.map(({ p, n }) => `
       <li><div class="s-line-pic">${pic(p, 'sm')}</div>
-        <div class="s-line-info"><p>${esc(p.name)}</p><small>${BRANDS[p.brand].name}${p.code ? ` · ${esc(p.code)}` : ''}</small>
+        <div class="s-line-info"><p>${esc(p.name)}</p><small>${brandName(p.brand)}${p.code ? ` · ${esc(p.code)}` : ''}</small>
           <div class="s-qty"><button data-dec="${p.id}" aria-label="-">−</button><span>${n}</span><button data-inc="${p.id}" aria-label="+">+</button>
           <button class="s-rm" data-rm="${p.id}">${tt.remove}</button></div></div>
         <b>$${money(p.refPrice * n)}</b></li>`).join('')}</ul>
@@ -279,12 +282,12 @@ function openProduct(id) {
       <button class="s-x" data-close aria-label="${tt.close}">✕</button>
       <div class="s-mod-pic">${pic(p)}</div>
       <div class="s-mod-info">
-        <p class="s-meta"><span class="s-chip ${p.brand}">${BRANDS[p.brand].name}</span></p>
+        <p class="s-meta"><span class="s-chip ${p.brand}">${brandName(p.brand)}</span></p>
         <h2>${esc(p.name)}</h2>
         <dl><dt>${tt.model}</dt><dd>${esc(p.code || '—')}</dd><dt>${tt.category}</dt><dd>${tt.cats[p.cat]}</dd></dl>
         <p class="s-price big">${priceHTML(p)} <small>${tt.usd}</small></p>
         <button class="s-add big" data-add="${p.id}"><span class="sh-sheen"></span>${tt.add}</button>
-        <a class="s-wa" target="_blank" rel="noopener" href="${waLink(`${tt.waAsk}\n${p.name}${p.code ? ` (${p.code})` : ''}`)}">${ICONS.whatsapp}${tt.askWa}</a>
+        <a class="s-wa" target="_blank" rel="noopener" href="${waLink(productQuestion(state.lang, `${brandName(p.brand)} ${p.name}`, p.code))}">${ICONS.whatsapp}${tt.askWa}</a>
         <p class="s-note">${tt.note}</p>
       </div>
     </div>`;
@@ -357,7 +360,7 @@ function renderWaFab() {
     a.innerHTML = `<img src="/mascot/whatsapp-fab.webp?v=3" alt="" width="440" height="420" decoding="async"><span class="wa-fab-icon">${ICONS.whatsapp}</span>`;
     document.body.appendChild(a);
   }
-  a.href = waLink(tt.waAsk);
+  a.href = waLink(tt.waHello);
   a.setAttribute('aria-label', tt.foot.chat);
   a.title = tt.foot.chat;
 }

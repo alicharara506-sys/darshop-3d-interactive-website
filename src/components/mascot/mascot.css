@@ -111,3 +111,9 @@ body:has(> .mascot-missing) { margin: 0; }
   .mascot-enter, .mascot-leave, .mascot-toast-card { animation: none; }
   .mascot-leave, .mascot-video { display: none; }
 }
+
+/* Category bar: Mr. DAR at both ends, each pointing in at the categories (2026-12-05).
+   Each end holds both pictures; the page direction decides which one shows. */
+.sh-mr { flex: none; display: flex; }
+html:not([dir="rtl"]) .sh-mr .mr-rtl, html[dir="rtl"] .sh-mr .mr-ltr { display: none; }
+@media (max-width: 720px) { .sh-mr.end { display: none; } }

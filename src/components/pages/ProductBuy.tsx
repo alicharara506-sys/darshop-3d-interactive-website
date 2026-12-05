@@ -19,7 +19,7 @@ export function ProductBuy({ id, name, code, lang, copy, variant = 'box' }: { id
     return () => { io.disconnect(); document.body.classList.remove('pd-past') }
   }, [variant])
   useEffect(() => {
-    const text = `${copy.waAsk}\n${name}${code ? ` (${code})` : ''}`
+    const text = copy.waAsk // the full message, already naming the product and model (src/wa-messages.js)
     const set = () => import('@/checkout.js').then(m => setWa(m.waLink(text)))
     set()
     addEventListener('dar-settings', set)

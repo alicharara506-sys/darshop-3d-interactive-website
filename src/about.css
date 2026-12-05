@@ -174,3 +174,13 @@ html[dir="rtl"] .ab2-dept a { padding: 24px 24px 0 0; }
   .ab2-dept.soon .ab2-dept-txt { grid-auto-flow: column; justify-content: start; align-items: center; gap: 18px; padding: 22px 0; }
   .ab2-dept.soon img { width: 110px; margin: 10px 0 -30px; }
 }
+
+/* All the brands DAR sells, under the two partner tiles (2026-12-05) */
+.ab2-wall { grid-column: 1 / -1; margin-top: 6px; }
+.ab2-wall h3 { margin: 0 0 14px; font: 800 13px Montserrat, Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); }
+.ab2-wall ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.ab2-wall li { display: grid; place-items: center; height: 84px; padding: 14px 18px; border-radius: 18px; background: #f6f7f8; transition: transform .3s, background .3s; }
+.ab2-wall li:hover { transform: translateY(-3px); background: #fff; box-shadow: 0 14px 30px -22px rgba(21,23,26,.45); }
+.ab2-wall img { max-width: 100%; max-height: 46px; object-fit: contain; }
+.ab2-wall li.name b { font: 800 18px Montserrat, Arial, sans-serif; letter-spacing: .02em; color: #2b2e33; }
+@media (max-width: 760px) { .ab2-wall ul { grid-template-columns: repeat(3, 1fr); gap: 8px; } .ab2-wall li { height: 66px; padding: 10px; border-radius: 14px; } .ab2-wall img { max-height: 34px; } .ab2-wall li.name b { font-size: 14px; } }

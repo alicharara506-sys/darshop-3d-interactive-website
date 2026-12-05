@@ -15,6 +15,8 @@ export const MASCOT_POSES = {
   idle: pose('idle', 'Mr. DAR, smiling with his hands on his hips', 'مستر دار مبتسم وحاطط إيديه ع خصره', 'Mr. DAR sourit, les mains sur les hanches'),
   wave: pose('wave', 'Mr. DAR waving hello', 'مستر دار عم يلوّح بإيده', 'Mr. DAR fait signe de la main'),
   point: pose('point', 'Mr. DAR pointing toward the categories', 'مستر دار عم يدلّ عالفئات', 'Mr. DAR montre les catégories'),
+  // The same pointing pose drawn the other way (2026-12-05), not flipped, so the DAR mark stays readable.
+  'point-right': pose('point-right', 'Mr. DAR pointing toward the categories', 'مستر دار عم يدلّ عالفئات', 'Mr. DAR montre les catégories'),
   'thumbs-up': pose('thumbs-up', 'Mr. DAR giving a thumbs-up', 'مستر دار رافع إبهامه', 'Mr. DAR lève le pouce'),
   'head-scratch': pose('head-scratch', 'Mr. DAR scratching his head', 'مستر دار عم يحكّ راسه ويفكّر', 'Mr. DAR se gratte la tête'),
   tools: pose('tools', 'Mr. DAR holding a cordless drill', 'مستر دار حامل مثقاب لاسلكي', 'Mr. DAR tient une perceuse sans fil'),

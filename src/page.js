@@ -189,7 +189,7 @@ const RENDER = {
     const sp = PAGE[lang].support;
     return `<section class="ct fq" id="ct"><div class="ct-dots" aria-hidden="true"></div>
       <div class="sp-hero">
-        <a class="sp-mr" href="${waLink(SHOP[lang].waAsk)}" target="_blank" rel="noopener" aria-label="${esc(p.chat)}"><img src="/mascot/whatsapp-fab.webp?v=3" alt="Mr. DAR" width="440" height="420" /><span class="sp-mr-ic" aria-hidden="true">${ICONS.whatsapp}</span><span class="sp-mr-tip">${p.chat}</span></a>
+        <a class="sp-mr" href="${waLink(SHOP[lang].waHello)}" target="_blank" rel="noopener" aria-label="${esc(p.chat)}"><img src="/mascot/whatsapp-fab.webp?v=3" alt="Mr. DAR" width="440" height="420" /><span class="sp-mr-ic" aria-hidden="true">${ICONS.whatsapp}</span><span class="sp-mr-tip">${p.chat}</span></a>
         <p class="ct-kicker"><i></i>${p.kicker}</p>
         <h1 aria-label="${esc(p.title2)}">${p.title2.split(' ').map((w, i, all) => `<span class="ct-w" aria-hidden="true"><span class="hero-word" style="--i:${i + 1}">${i === all.length - 1 ? `<span class="hero-hl">${w}</span>` : w}</span></span>`).join(' ')}</h1>
         <p class="ct-lead">${p.intro}</p>
@@ -220,7 +220,7 @@ const RENDER = {
         <div class="sp-help-in">
           <div><h2>${sp.stillH}</h2></div>
           <div class="sp-help-acts">
-            <a class="ct-send" href="${waLink(SHOP[lang].waAsk)}" target="_blank" rel="noopener"><span class="ct-sheen"></span>${ICONS.whatsapp}${sp.chat}</a>
+            <a class="ct-send" href="${waLink(SHOP[lang].waHello)}" target="_blank" rel="noopener"><span class="ct-sheen"></span>${ICONS.whatsapp}${sp.chat}</a>
           </div>
         </div>
       </div>
@@ -255,7 +255,7 @@ const RENDER = {
           ${p.cards.map(([k, h, b], i) => `<article class="sp-topic" data-sp-text="${esc((h + ' ' + b).toLowerCase())}" style="--d:${i * 0.08}s">
             <span class="sp-ic sp-ic-${k}">${SUPPORT_ICON[k]}</span>
             <h3>${h}</h3><p>${b}</p>
-            <a href="${waLink(`${SHOP[lang].waAsk}\n${h}`)}" target="_blank" rel="noopener">${p.askWa} <span class="arw">→</span></a>
+            <a href="${waLink(`${SHOP[lang].waHello}\n${h}`)}" target="_blank" rel="noopener">${p.askWa} <span class="arw">→</span></a>
           </article>`).join('')}
         </div>
       </div>
@@ -266,7 +266,7 @@ const RENDER = {
           <div class="sp-avatars" aria-hidden="true"><span>D</span><span>A</span><span>R</span><i></i></div>
           <div><h2>${p.stillH}</h2><p>${p.stillBody}</p></div>
           <div class="sp-help-acts">
-            <a class="ct-send" href="${waLink(SHOP[lang].waAsk)}" target="_blank" rel="noopener"><span class="ct-sheen"></span>${ICONS.whatsapp}${p.chat}</a>
+            <a class="ct-send" href="${waLink(SHOP[lang].waHello)}" target="_blank" rel="noopener"><span class="ct-sheen"></span>${ICONS.whatsapp}${p.chat}</a>
             <a class="sp-ghost" href="/contact?lang=${lang}">${p.form} <span class="arw">→</span></a>
           </div>
         </div>
@@ -312,7 +312,7 @@ const RENDER = {
       <div class="ct-cards">
         <a class="ct-card" href="${MAP}" target="_blank" rel="noopener"><span class="ct-pin"><i></i>${ICONS.pin}</span><span><small>${p.shopH}</small><b>${p.address}</b><em>${p.map} →</em></span></a>
         <div class="ct-card"><span class="ct-ic"><svg class="ct-clock" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><line class="ct-hand-h" x1="12" y1="12" x2="12" y2="8.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line class="ct-hand-m" x1="12" y1="12" x2="15.6" y2="12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><span><small>${p.hoursH}</small><b>${CONTACT.hours?.[lang] || p.hours}</b></span></div>
-        <a class="ct-card" href="${waLink(SHOP[lang].waAsk)}" target="_blank" rel="noopener"><span class="ct-ic wa"><i></i>${ICONS.whatsapp}</span><span><small>${p.waH}</small><b>${p.waBody}</b><em>${p.waBtn} →</em></span></a>
+        <a class="ct-card" href="${waLink(SHOP[lang].waHello)}" target="_blank" rel="noopener"><span class="ct-ic wa"><i></i>${ICONS.whatsapp}</span><span><small>${p.waH}</small><b>${p.waBody}</b><em>${p.waBtn} →</em></span></a>
         <a class="ct-card" href="${CONTACT.instagram}" target="_blank" rel="noopener"><span class="ct-ic ig">${ICONS.instagram}</span><span><small>Instagram</small><b dir="ltr">@dar.shop.tools</b><em>${p.followH} →</em></span></a>
       </div>
     </section>`;
@@ -412,7 +412,7 @@ document.addEventListener('submit', async (e) => {
   msg.textContent = p.trackLooking; msg.className = 'sp-track-msg';
   let order = null;
   try { order = await orderStatus(ref, phone); } catch {}
-  if (!LIVE) { msg.innerHTML = `${p.trackOffline} <a href="${waLink(`${SHOP[lang].waAsk}\n${ref}`)}" target="_blank" rel="noopener">${p.askWa} →</a>`; return; }
+  if (!LIVE) { msg.innerHTML = `${p.trackOffline} <a href="${waLink(`${SHOP[lang].waHello}\n${ref}`)}" target="_blank" rel="noopener">${p.askWa} →</a>`; return; }
   if (!order) { msg.textContent = p.trackNotFound; msg.className = 'sp-track-msg err'; return; }
   if (order.status === 'cancelled') { msg.textContent = p.trackCancelled; msg.className = 'sp-track-msg err'; return; }
   const at = steps.findIndex(li => li.dataset.step === order.status);

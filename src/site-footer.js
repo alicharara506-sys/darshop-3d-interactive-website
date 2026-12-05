@@ -48,7 +48,7 @@ export function siteFooterHTML(lang, { cta = true } = {}) {
       <p class="sf-body sf-rise" style="--i:2">${c.body}</p>
       <div class="sf-ctas sf-rise" style="--i:3">
         <a class="sf-btn" href="${shop(lang)}"><span class="sf-sheen"></span>${c.shop} ${arrow}</a>
-        <a class="sf-btn ghost" href="${waLink(sh.waAsk)}" target="_blank" rel="noopener"><span class="sf-sheen"></span>${ICONS.whatsapp}${c.chat}</a>
+        <a class="sf-btn ghost" href="${waLink(sh.waHello)}" target="_blank" rel="noopener"><span class="sf-sheen"></span>${ICONS.whatsapp}${c.chat}</a>
       </div>
     </div>
   </section>` : ''}
@@ -62,7 +62,7 @@ export function siteFooterHTML(lang, { cta = true } = {}) {
         <div class="sf-contacts">
           ${contact(ICONS.pin, f.visit, f.address, MAP)}
           ${contact(ICONS.clock, c.hoursLabel, CONTACT.hours?.[lang] || f.hours)}
-          ${contact(ICONS.whatsapp, 'WhatsApp', CONTACT.whatsapp ? `<span dir="ltr">+${CONTACT.whatsapp.replace(/^961(\d{2})(\d{3})(\d{3})$/, '961 $1 $2 $3')}</span>` : f.chat, waLink(sh.waAsk))}
+          ${contact(ICONS.whatsapp, 'WhatsApp', CONTACT.whatsapp ? `<span dir="ltr">+${CONTACT.whatsapp.replace(/^961(\d{2})(\d{3})(\d{3})$/, '961 $1 $2 $3')}</span>` : f.chat, waLink(sh.waHello))}
           ${CONTACT.instagram ? contact(ICONS.instagram, 'Instagram', '@dar.shop.tools', CONTACT.instagram) : ''}
           ${CONTACT.facebook ? contact(ICONS.facebook, 'Facebook', 'DAR Building Materials', CONTACT.facebook) : ''}
           ${CONTACT.tiktok ? contact(ICONS.tiktok, 'TikTok', '@dar.shop3', CONTACT.tiktok) : ''}
