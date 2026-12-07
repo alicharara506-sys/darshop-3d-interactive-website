@@ -14,7 +14,7 @@ export const CONTACT = {
   tiktok: 'https://www.tiktok.com/@dar.shop3',
   hours: null,                                         // { en, fr, ar } from the admin panel
 };
-// Overwrite the defaults with what the admin saved in Supabase (site_settings).
+// Overwrite the defaults with what the admin saved in the database (site_settings).
 export function applySettings(s) {
   if (!s) return;
   // An empty value in the admin keeps the confirmed default above, so a blank field never breaks the buttons.

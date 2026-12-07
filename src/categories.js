@@ -2,8 +2,8 @@
 // Departments (MAIN) and their sub-categories (SUBS). Tools starts with TOTAL's 11 categories.
 // Products carry a leaf category (p.cat): a sub-category, or a department that has none.
 // Since 2026-11-27 the admin panel can add departments and sub-categories under ANY department;
-// syncCategories() reads them from Supabase and updates these lists in place, then fires
-// 'dar-cats' so the menu and the shop redraw. Without Supabase the built-in lists below are used.
+// syncCategories() reads them from the shop database (Cloudflare) and updates these lists in place, then fires
+// 'dar-cats' so the menu and the shop redraw. Without the database the built-in lists below are used.
 export const MAIN = ['tools', 'electrical', 'plumbing', 'building', 'appliances'];
 export const TOOL_SUBS = ['power', 'accessories', 'hand', 'measure', 'garden', 'construction', 'welding', 'air', 'safety', 'generators', 'pumps'];
 export const SUBS = { tools: [...TOOL_SUBS] };
@@ -21,7 +21,7 @@ export const ALWAYS_OPEN = MAIN;
 
 const replace = (arr, items) => { arr.length = 0; arr.push(...items); };
 
-// rows: categories from Supabase (id, parent, sort, coming_soon, name_en/fr/ar).
+// rows: categories from the database (id, parent, sort, coming_soon, name_en/fr/ar).
 // shop: SHOP from shop-i18n.js (its cats get the admin's names); icons: CAT_ICONS (new ones get a generic icon).
 export function applyCategories(rows, shop, icons) {
   if (!rows?.length || !rows.some(r => 'parent' in r)) return false; // database not updated yet: keep the built-in lists

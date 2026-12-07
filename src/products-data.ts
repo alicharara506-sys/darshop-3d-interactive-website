@@ -1,6 +1,6 @@
 // Product data for the server-rendered product pages (/product/[id]).
 // Same source as the shop: data/catalog-sakr.json + data/photos.json. A product added later in
-// the admin panel (Supabase) and not in the local file is fetched from Supabase.
+// the admin panel (Cloudflare database) and not in the local file is fetched from the shop API.
 import catalog from '../data/catalog-sakr.json'
 import photos from '../data/photos.json'
 
@@ -21,41 +21,41 @@ export const PRODUCTS: Product[] = (catalog as Array<Record<string, unknown>>).m
 
 export const BRAND_NAME: Record<string, string> = { total: 'TOTAL', jadever: 'Jadever' }
 
-// The admin panel edits products in Supabase, so a product page asks Supabase first (refreshed
-// every minute) and falls back to the local file when Supabase is not reachable.
-async function fromSupabase(id: string): Promise<Product | null | undefined> {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  if (!url || !key) return undefined
+// The admin panel edits products in the Cloudflare database, so a product page asks the shop API
+// first (refreshed every minute) and falls back to the local file when the API is not reachable.
+const API = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/$/, '')
+type Row = Record<string, string | number | boolean | null>
+
+async function fromApi(id: string): Promise<Product | null | undefined> {
+  if (!API) return undefined
   try {
-    const r = await fetch(`${url}/rest/v1/products?id=eq.${encodeURIComponent(id)}&select=*`, {
-      headers: { apikey: key, Authorization: `Bearer ${key}` }, next: { revalidate: 60 },
-    })
+    const r = await fetch(`${API}/api/products`, { next: { revalidate: 60 } })
     if (!r.ok) return undefined
-    const [p] = await r.json()
-    if (!p) return null
-    if (p.active === false) return null
+    const p = ((await r.json()) as Row[]).find(x => x.id === id)
+    if (!p || p.active === false) return null // only active products are listed
     const local = PRODUCTS.find(x => x.id === id)
+    const str = (v: Row[string]) => (v == null ? null : String(v))
     return {
-      id: p.id, brand: p.brand_id, cat: p.category_id, code: p.code || '', name: p.name,
+      id: String(p.id), brand: String(p.brand_id), cat: String(p.category_id), code: str(p.code) || '', name: String(p.name),
       refPrice: Number(p.price_usd), refPriceMax: p.price_max_usd == null ? null : Number(p.price_max_usd),
       img: p.image_url ? String(p.image_url).replace(/^(\/products\/catalog\/[^/?]+)\.(png|jpe?g)$/i, '$1.webp') : local?.img ?? null,
-      names: { fr: p.name_fr, ar: p.name_ar }, desc: { en: p.description_en, fr: p.description_fr, ar: p.description_ar }, stock: p.stock_status,
+      names: { fr: str(p.name_fr), ar: str(p.name_ar) }, desc: { en: str(p.description_en), fr: str(p.description_fr), ar: str(p.description_ar) },
+      stock: str(p.stock_status) ?? undefined,
     }
   } catch { return undefined }
 }
 
 export async function getProduct(id: string) {
-  const live = await fromSupabase(id)
+  const live = await fromApi(id)
   return live === undefined ? PRODUCTS.find(p => p.id === id) ?? null : live
 }
 
-// Categories from the admin panel (refreshed every minute); null when Supabase is not reachable.
+// Categories from the admin panel (refreshed every minute); null when the API is not reachable.
 export type Category = { id: string; parent: string | null; name_en: string; name_fr: string; name_ar: string }
 export async function getCategories(): Promise<Category[] | null> {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  if (!url || !key) return null
+  if (!API) return null
   try {
-    const r = await fetch(`${url}/rest/v1/categories?select=*`, { headers: { apikey: key, Authorization: `Bearer ${key}` }, next: { revalidate: 60 } })
+    const r = await fetch(`${API}/api/categories`, { next: { revalidate: 60 } })
     return r.ok ? await r.json() : null
   } catch { return null }
 }

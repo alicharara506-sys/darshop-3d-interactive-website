@@ -6,10 +6,12 @@
   "scripts": {
     "dev": "next dev --port 3230 --hostname 0.0.0.0",
     "build": "next build",
-    "start": "next start --port 3230"
+    "start": "next start --port 3230",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview --port 3240",
+    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.119.0",
     "motion": "^14.11.0",
     "next": "16.4.5",
     "react": "19.2.6",
@@ -17,11 +19,17 @@
     "three": "^0.170.0"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "^1.20.20",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "22.19.9",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "tailwindcss": "^4.3.5",
-    "typescript": "5.7.3"
+    "typescript": "5.7.3",
+    "wrangler": "^4.171.0"
+  },
+  "allowScripts": {
+    "workerd@1.20261201.1": true,
+    "esbuild@0.28.2": true
   }
 }

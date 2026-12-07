@@ -248,7 +248,7 @@ async function submitOrder() {
   if (Object.keys(errors).length) { renderCart(); $('coForm').querySelector('.co-err')?.closest('label')?.querySelector('input,textarea')?.focus(); return; }
   let items = cartItems(), total = items.reduce((s, x) => s + x.p.refPrice * x.n, 0), ref = makeRef();
   if (LIVE) {
-    // Save the order in Supabase. The server sets the reference and the prices.
+    // Save the order in the database (Cloudflare). The server sets the reference and the prices.
     const btn = $('coForm').querySelector('.co-submit');
     submitting = true; btn.disabled = true; btn.textContent = tt.co.sending;
     try {
@@ -416,7 +416,7 @@ if (q.has('cart')) document.body.classList.add('dr-open');
 if (q.has('open')) openProduct(q.get('open'));
 if (location.hash === '#items') requestAnimationFrame(() => $('catrow')?.scrollIntoView({ block: 'start' }));
 
-// When Supabase is connected, the catalogue comes from the database (same shape as the local file).
+// When the Cloudflare API is connected, the catalogue comes from the database (same shape as the local file).
 if (LIVE) {
   // Categories added in the admin panel: a link to one of them (?cat=) works once they are loaded.
   syncCategories().then((ok) => { if (!ok) return; const c = q.get('cat'); if (c && ALL_CATS.includes(c)) state.cat = c; renderAll(); });
@@ -426,5 +426,5 @@ if (LIVE) {
     // a product without a photo in the database keeps the official photo from the local file
     products.length = 0; products.push(...rows.map(r => ({ ...r, img: r.img || photos[r.id] || null })));
     renderAll();
-  }).catch(err => console.warn('Using the local catalogue; Supabase products could not be loaded.', err));
+  }).catch(err => console.warn('Using the local catalogue; database products could not be loaded.', err));
 }

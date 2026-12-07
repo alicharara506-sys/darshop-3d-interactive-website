@@ -4,7 +4,7 @@ import { useState } from 'react'
 
 type C = { name: string; phone: string; subject: string; message: string; subjects: string[]; send: string; sentNote: string; errName: string; errPhone: string; errMsg: string; waHello: string; namePh: string; msgPh: string; sent: string }
 
-// Contact form: checks the fields, saves a copy for the shop (Supabase, when connected), then opens
+// Contact form: checks the fields, saves a copy for the shop (the Cloudflare database, when connected), then opens
 // WhatsApp with the message written out, so Mr. DAR's team answers there.
 export function ContactForm({ lang, c }: { lang: string; c: C }) {
   const [err, setErr] = useState<Record<string, string>>({})

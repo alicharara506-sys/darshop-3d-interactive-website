@@ -346,9 +346,9 @@ document.addEventListener('submit', async (e) => {
   if (bad) { e.target.elements[bad].focus(); return; }
   const text = `${p.waHello}\n${p.subject}: ${v('subject')}\n${p.name}: ${v('name')}\n${p.phone}: ${v('phone')}\n\n${v('message')}`;
   if (LIVE) {
-    // Keep a copy in Supabase so the shop sees every message, even if WhatsApp isn't sent.
+    // Keep a copy in the database so the shop sees every message, even if WhatsApp isn't sent.
     try { await sendContactMessage({ name: v('name'), phone: v('phone'), subject: v('subject'), message: v('message') }, lang); }
-    catch (err) { console.warn('Message not saved in Supabase; WhatsApp still opens.', err); }
+    catch (err) { console.warn('Message not saved in the database; WhatsApp still opens.', err); }
   }
   $('ctBubble')?.classList.add('sent');
   setTimeout(() => window.open(waLink(text), '_blank', 'noopener'), 650);
@@ -399,7 +399,7 @@ document.addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.key === '/' && $('spSearch') && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) { e.preventDefault(); e.stopImmediatePropagation(); $('spSearch').focus(); }
 }, true);
-// Support page: order tracking. With Supabase it shows the order's real progress; without it,
+// Support page: order tracking. With the database it shows the order's real progress; without it,
 // the order number goes to the team on WhatsApp.
 document.addEventListener('submit', async (e) => {
   if (e.target.id !== 'trackForm') return;

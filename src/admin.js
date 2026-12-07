@@ -3,12 +3,9 @@
 // orders with "New order"), Products (name + description in English, French, Arabic, photo,
 // category, price, stock), Categories (departments, each with its own sub-categories) & brands,
 // Messages, Settings. Restructured 2026-11-27.
-// Needs 20261126000007_admin_v2.sql and 20261127000008_admin_structure.sql.
-// Data lives either on the Olon Cloudflare back office (NEXT_PUBLIC_API_URL, see cloudflare/) or on
-// Supabase; admin-backend.js hides the difference (2026-12-03). Either way only signed-in staff see or
-// change anything, and the server enforces it, not this file.
-// On Supabase it needs supabase/migrations/20261126000007_admin_v2.sql for the 3-language fields;
-// without it the panel still works and shows a banner asking to run it. The old panel is in media-src/admin-v1/.
+// Data lives on the Cloudflare back office (NEXT_PUBLIC_API_URL, see cloudflare/ and admin-backend.js).
+// Only signed-in staff see or change anything, and the server enforces it, not this file.
+// The old panel is in media-src/admin-v1/.
 import { backend as db } from './admin-backend.js';
 import './admin.css';
 const $ = (s, el = document) => el.querySelector(s);
@@ -137,7 +134,7 @@ async function loadSettings() {
   if (error) return toast('Could not load settings: ' + error.message, 'bad');
   S.settings = Object.fromEntries(data.map(r => [r.key, r.value]));
 }
-// New orders and messages arrive live (Supabase Realtime, or a check every 15 seconds on Cloudflare).
+// New orders and messages arrive live (a check every 15 seconds).
 function live() {
   db.live(
     async () => { await loadOrders(); beep(); toast('New order received', 'good'); render(); },
@@ -178,7 +175,7 @@ function render() {
   $('#topAct').innerHTML = S.tab === 'products' ? '<button class="a-btn" data-act="new-product">+ Add product</button>'
     : S.tab === 'orders' || S.tab === 'home' ? '<button class="a-btn" data-act="new-order">+ New order</button>'
     : S.tab === 'cats' && S.v2 ? '<button class="a-btn" data-act="new-cat" data-parent="">+ Department</button>' : '';
-  $('#banner').innerHTML = S.v2 ? '' : `<div class="a-banner"><b>Two database updates are needed.</b> Run <code>supabase/migrations/20261126000007_admin_v2.sql</code>, then <code>20261127000008_admin_structure.sql</code>, in Supabase → SQL Editor, then reload this page. They add French and Arabic names, departments with sub-categories, and staff orders.</div>`;
+  $('#banner').innerHTML = S.v2 ? '' : `<div class="a-banner"><b>The database is missing the latest structure.</b> Apply the migrations in <code>cloudflare/migrations</code> and <code>cloudflare/db/dar-structure.sql</code>, then reload this page. They add French and Arabic names, departments with sub-categories, and staff orders.</div>`;
   const views = { home: homeView, orders: ordersView, products: productsView, cats: catsView, messages: messagesView, settings: settingsView };
   $('#main').innerHTML = views[S.tab]();
   document.body.classList.toggle('panel-open', Boolean(S.open || S.edit || S.catEdit || S.newOrder));

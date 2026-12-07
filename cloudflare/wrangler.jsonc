@@ -16,7 +16,7 @@
   ],
   "vars": {
     // Websites allowed to call this API (comma separated). The live domain gets added at launch.
-    "ALLOWED_ORIGINS": "http://localhost:3231,http://localhost:3232,http://localhost:3233,http://192.168.10.52:3231,http://192.168.10.52:3232,http://192.168.10.52:3233",
+    "ALLOWED_ORIGINS": "http://localhost:3231,http://localhost:3240,http://localhost:3232,http://localhost:3233,http://192.168.10.52:3231,http://192.168.10.52:3232,http://192.168.10.52:3233",
     // Order reference prefix (DAR-261203-AB12) and flat delivery fee in USD.
     "ORDER_PREFIX": "DAR",
     "DELIVERY_FEE": "5"

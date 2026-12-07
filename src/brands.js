@@ -2,7 +2,7 @@
 // logo: file in /public/brands, taken from each brand's own website (null = no official logo found
 // yet, so the site shows the name instead). color: the brand's main colour, for small accents.
 // The same list is in the database (cloudflare/db/dar-structure.sql and
-// supabase/migrations/20261205000009_brands.sql); the admin panel can edit it there.
+// cloudflare/db/dar-structure.sql); the admin panel can edit it there.
 export const BRAND_LIST = [
   { id: 'total', name: 'TOTAL', color: '#0b7480', logo: '/brands/total.webp', partner: true },
   { id: 'jadever', name: 'Jadever', color: '#1f7a37', logo: '/brands/jadever.webp', partner: true },

@@ -1,0 +1,20 @@
+// DAR Building Materials website, hosted on Cloudflare Workers through OpenNext (2026-12-05).
+// The shop's API and database are a separate Worker in cloudflare/ (dar-shop-api).
+// Laptop test of the hosted version: npm run cf:preview (http://localhost:3240). Nothing goes online.
+// Going live (only after the owner approves): see cloudflare/README.md, "Going live".
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dar-shop-website",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "send_metrics": false,
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    // lets the website call itself (needed by OpenNext for page caching)
+    { "binding": "WORKER_SELF_REFERENCE", "service": "dar-shop-website" }
+  ]
+}

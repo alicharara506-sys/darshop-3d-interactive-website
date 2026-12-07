@@ -1,5 +1,5 @@
 // DAR Building Materials: the shop's API Worker on Cloudflare.
-// It replaces Supabase: the website and the admin panel call these addresses, and only this
+// It is the shop's only backend (Supabase was dropped on 2026-12-05): the website and the admin panel call these addresses, and only this
 // Worker can read or change the database (D1, binding DB) and the photos (R2, binding MEDIA).
 //
 // Public (anyone):
